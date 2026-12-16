@@ -1,0 +1,8 @@
+/vendor/
+/node_modules/
+/.tmp/
+/.phpunit.result.cache
+/.phpunit.cache/
+/test-results/
+/playwright-report/
+.DS_Store

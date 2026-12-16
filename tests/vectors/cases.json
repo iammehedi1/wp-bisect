@@ -1,0 +1,1224 @@
+{
+ "comment": "Hand-written scenarios. bin/generate-vectors.php adds the golden 'steps' and writes vectors.json.",
+ "cases": [
+  {
+   "name": "single-culprit",
+   "description": "One plugin fatals on its own.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "image-squeeze"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "image-squeeze"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "single-culprit-last",
+   "description": "The culprit is the last candidate.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "maintenance-mode-kit"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "maintenance-mode-kit"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "single-culprit-first",
+   "description": "The culprit is the first candidate.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "woocommerce"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "woocommerce"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "pair-across-halves",
+   "description": "Two plugins conflict only together; each half of the list passes on its own.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "acme-seo",
+      "page-builder-x"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "acme-seo",
+      "page-builder-x"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "pair-same-half",
+   "description": "Two plugins in the same half conflict only together.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "acme-forms",
+      "fast-cache-lite"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "acme-forms",
+      "fast-cache-lite"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "woo-extension",
+   "description": "A WooCommerce extension breaks checkout; WooCommerce stays active whenever the extension is tested.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "wc-fancy-checkout"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "wc-fancy-checkout"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "extension-with-other",
+   "description": "A page-builder add-on conflicts with a media plugin; the add-on requires the builder.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "builder-addons-x",
+      "lazy-media"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "lazy-media",
+      "builder-addons-x"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "dependency-and-dependent",
+   "description": "The bug needs WooCommerce and an unrelated plugin.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "woocommerce",
+      "membership-gate"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "woocommerce",
+      "membership-gate"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "three-way",
+   "description": "Three plugins must all be active.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "acme-seo",
+      "smtp-mailer",
+      "events-calendar-lite"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "acme-seo",
+      "smtp-mailer",
+      "events-calendar-lite"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "two-independent",
+   "description": "Two plugins each break the page on their own.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "security-shield"
+     ],
+     [
+      "analytics-bridge"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "analytics-bridge"
+     ],
+     [
+      "security-shield"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "independent-single-and-pair",
+   "description": "One plugin breaks alone and a separate pair breaks together.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "cookie-consent-kit"
+     ],
+     [
+      "acme-forms",
+      "related-posts-plus"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "acme-forms",
+      "related-posts-plus"
+     ],
+     [
+      "cookie-consent-kit"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "residual",
+   "description": "Four independent causes with max_causes 3: stops and reports the residual failure.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "acme-seo"
+     ],
+     [
+      "lazy-media"
+     ],
+     [
+      "smtp-mailer"
+     ],
+     [
+      "membership-gate"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "acme-seo"
+     ],
+     [
+      "lazy-media"
+     ],
+     [
+      "smtp-mailer"
+     ]
+    ],
+    "residual": true
+   }
+  },
+  {
+   "name": "theme-alone",
+   "description": "The active theme is the cause.",
+   "candidates": [
+    "theme:shopline",
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "theme:shopline"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "theme:shopline"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "theme-and-plugin",
+   "description": "The theme conflicts with one plugin.",
+   "candidates": [
+    "theme:shopline",
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "theme:shopline",
+      "social-share-bar"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "theme:shopline",
+      "social-share-bar"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "flaky-with-retries",
+   "description": "The culprit only fails every third attempt; retries=2 still finds it.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 2,
+   "predicate": {
+    "bad_sets": [
+     [
+      "redirect-manager"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": [
+     false,
+     false,
+     true
+    ]
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "redirect-manager"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "not-reproduced",
+   "description": "The check passes with everything active.",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "not_reproduced",
+    "causes": [],
+    "residual": false
+   }
+  },
+  {
+   "name": "not-plugins",
+   "description": "The check fails even with every candidate skipped (core, mu-plugin, server).",
+   "candidates": [
+    "woocommerce",
+    "wc-fancy-checkout",
+    "wc-shipping-zones-pro",
+    "wc-invoice-maker",
+    "acme-seo",
+    "acme-forms",
+    "fast-cache-lite",
+    "image-squeeze",
+    "lazy-media",
+    "redirect-manager",
+    "security-shield",
+    "smtp-mailer",
+    "nightly-backup",
+    "social-share-bar",
+    "cookie-consent-kit",
+    "analytics-bridge",
+    "related-posts-plus",
+    "custom-fields-lab",
+    "page-builder-x",
+    "builder-addons-x",
+    "multilingual-switch",
+    "membership-gate",
+    "events-calendar-lite",
+    "maintenance-mode-kit"
+   ],
+   "deps": {
+    "wc-fancy-checkout": [
+     "woocommerce"
+    ],
+    "wc-shipping-zones-pro": [
+     "woocommerce"
+    ],
+    "wc-invoice-maker": [
+     "woocommerce"
+    ],
+    "builder-addons-x": [
+     "page-builder-x"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [],
+    "fail_always": true,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "reproduces_without_candidates",
+    "causes": [],
+    "residual": false
+   }
+  },
+  {
+   "name": "one-candidate",
+   "description": "A site with a single active plugin.",
+   "candidates": [
+    "acme-seo"
+   ],
+   "deps": {},
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "acme-seo"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "acme-seo"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "two-candidates-pair",
+   "description": "Two plugins that conflict.",
+   "candidates": [
+    "a",
+    "b"
+   ],
+   "deps": {},
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "residual": false
+   }
+  },
+  {
+   "name": "dependency-chain",
+   "description": "A requires B requires C; C is listed last. The bug is in A.",
+   "candidates": [
+    "a",
+    "x",
+    "b",
+    "y",
+    "c"
+   ],
+   "deps": {
+    "a": [
+     "b"
+    ],
+    "b": [
+     "c"
+    ]
+   },
+   "max_causes": 3,
+   "retries": 0,
+   "predicate": {
+    "bad_sets": [
+     [
+      "a"
+     ]
+    ],
+    "fail_always": false,
+    "flaky_pattern": null
+   },
+   "expect": {
+    "status": "found",
+    "causes": [
+     [
+      "a"
+     ]
+    ],
+    "residual": false
+   }
+  }
+ ]
+}

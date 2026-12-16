@@ -1,0 +1,43 @@
+{
+    "name": "iammehedi1/wp-bisect",
+    "description": "WP-CLI package: non-destructive, automated plugin conflict bisection for WordPress. Signed per-request plugin skips; active_plugins is never changed.",
+    "type": "wp-cli-package",
+    "license": "MIT",
+    "homepage": "https://github.com/iammehedi1/wp-bisect",
+    "keywords": ["wordpress", "wp-cli", "bisect", "plugin-conflict", "debugging"],
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6",
+        "phpstan/phpstan": "^2.1",
+        "php-stubs/wordpress-stubs": "^6.7",
+        "php-stubs/wp-cli-stubs": "^2.11"
+    },
+    "autoload": {
+        "psr-4": { "WPBisect\\": "src/" },
+        "files": ["command.php"]
+    },
+    "autoload-dev": {
+        "psr-4": { "WPBisect\\Tests\\": "tests/php/" }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "vectors": "php bin/generate-vectors.php",
+        "phpstan": "phpstan analyse --memory-limit=1G"
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": { "php": "7.4.33" }
+    },
+    "extra": {
+        "commands": [
+            "bisect run",
+            "bisect start",
+            "bisect good",
+            "bisect bad",
+            "bisect status",
+            "bisect reset"
+        ]
+    }
+}
