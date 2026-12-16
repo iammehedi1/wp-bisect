@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wp-bisect: find the plugin behind a WordPress error without deactivating anything</title>
+<meta name="description" content="Interactive explainer for wp-bisect, a WP-CLI package that bisects plugins per request with signed, expiring tokens. active_plugins is never changed. Runs the real algorithm on a synthetic 24-plugin site.">
+<link rel="preload" href="fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23141C5C'/%3E%3Crect x='3' y='4' width='4' height='2' fill='%23fff'/%3E%3Crect x='9' y='7' width='4' height='2' fill='%23fff'/%3E%3Crect x='3' y='10' width='4' height='2' fill='%23E35A61'/%3E%3C/svg%3E">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#lab">Skip to the simulator</a>
+
+<header class="bar">
+  <div class="bar-inner">
+    <p class="brand"><span class="brand-name">wp-bisect</span> <span class="brand-tag">WP-CLI package · MIT</span></p>
+    <nav aria-label="Project">
+      <a href="https://github.com/iammehedi1/wp-bisect">GitHub</a>
+      <a href="#install">Install</a>
+      <a href="#safety">Safety model</a>
+      <a href="https://github.com/iammehedi1/wp-bisect/releases">Releases</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">Find the plugin behind a WordPress error without deactivating anything.</h1>
+    <p class="lede"><code>wp bisect run /checkout/</code> skips plugins for its own signed requests only, binary-searches the active list, and reports the plugin, plugin pair or theme that breaks the page. Visitors keep the full site and <code>active_plugins</code> is never written.</p>
+  </section>
+
+  <section id="lab" class="lab" aria-labelledby="lab-title" tabindex="-1">
+    <div class="lab-head">
+      <h2 id="lab-title">Simulator</h2>
+      <p class="synthetic">Synthetic site: 24 fictional plugins and a fictional theme. The bisection runs <code>bisect.js</code>, the JavaScript port that CI checks step by step against the PHP command.</p>
+    </div>
+
+    <div class="lab-grid">
+      <form class="rail" id="controls" aria-label="Simulation settings">
+        <fieldset class="scenarios">
+          <legend>Failure on the synthetic site</legend>
+          <div id="scenario-list"></div>
+        </fieldset>
+
+        <div class="field">
+          <label for="retries">Retries per step</label>
+          <select id="retries" name="retries">
+            <option value="0">0: one attempt</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+          <p class="hint" id="retries-hint">A step passes only if every attempt passes.</p>
+        </div>
+
+        <div class="field check">
+          <input type="checkbox" id="theme" name="theme">
+          <label for="theme">Treat the theme as a candidate (<code>--theme</code>)</label>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="run">Run</button>
+          <button type="button" class="btn" id="step">Step</button>
+          <button type="button" class="btn quiet" id="reset">Reset</button>
+        </div>
+        <p class="cmd"><span class="cmd-label">Equivalent command</span><code id="cmd">wp bisect run /</code></p>
+      </form>
+
+      <div class="work">
+        <div class="gel-frame">
+          <div class="gel-scroll" id="gel-scroll" tabindex="0" role="region" aria-labelledby="gel-caption">
+            <table class="gel" id="gel">
+              <caption id="gel-caption">Each column is one step (a lane). A band means the plugin was active in that step's request.</caption>
+              <thead><tr id="gel-head"></tr></thead>
+              <tbody id="gel-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="readout">
+          <section class="now" aria-labelledby="now-title">
+            <h3 id="now-title">Current step</h3>
+            <p id="now" class="now-line" aria-live="polite">Press Run or Step. Step 1 requests the page with every candidate active, and it must fail.</p>
+            <dl class="stats">
+              <div><dt>Steps</dt><dd id="stat-steps">0</dd></div>
+              <div><dt>Requests</dt><dd id="stat-requests">0</dd></div>
+              <div><dt>Candidates</dt><dd id="stat-candidates">24</dd></div>
+              <div><dt>log<sub>2</sub>(n) + 4</dt><dd id="stat-bound">9</dd></div>
+            </dl>
+          </section>
+          <section class="verdict" aria-labelledby="verdict-title">
+            <h3 id="verdict-title">Verdict</h3>
+            <div id="verdict" class="verdict-body" aria-live="polite"><p class="muted">No verdict yet.</p></div>
+          </section>
+        </div>
+
+        <details class="request" id="request-box">
+          <summary>Signed request for the current step</summary>
+          <p class="hint">Signed in this browser with a random key, exactly as the CLI signs it: HMAC-SHA256 over the claims, bound to method, host and URI, valid 120 seconds.</p>
+          <pre class="code" id="request"><code>No request yet.</code></pre>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc" id="safety" aria-labelledby="safety-title">
+    <h2 id="safety-title">What happens on the server</h2>
+    <ol class="sequence">
+      <li><strong>The command writes two files.</strong> A must-use plugin <code>000-wp-bisect-loader.php</code> and <code>mu-plugins/wp-bisect/session.php</code> with a 256-bit key. The session file starts with <code>&lt;?php exit; ?&gt;</code>, so over HTTP it prints nothing; the loader reads it as text, so opcache never serves an old copy.</li>
+      <li><strong>Each step is one signed GET.</strong> The token names the plugins to skip and is bound to method, host and URI. It expires in 120 seconds; the session expires 15 minutes after the last step.</li>
+      <li><strong>The loader filters, it never writes.</strong> For a valid token it removes the skipped plugins from <code>option_active_plugins</code> and <code>site_option_active_sitewide_plugins</code>, blocks any write to those options during the request, sends <code>Cache-Control: no-store</code>, and records PHP fatals with the file and plugin they came from.</li>
+      <li><strong>Every other request is untouched.</strong> No header or cookie, no file read, no hook. Forged, expired, replayed-elsewhere and POST requests are refused.</li>
+      <li><strong>The files go away.</strong> On success, error, Ctrl-C or SIGTERM. After <code>kill -9</code> the session expires on its own and the next <code>wp bisect</code> command removes the files.</li>
+    </ol>
+
+    <h2>Guarantees and the tests behind them</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Guarantees and tests">
+    <table class="facts">
+      <thead><tr><th scope="col">Guarantee</th><th scope="col">How</th><th scope="col">Tested by</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>active_plugins</code> is never changed</th><td>Read-time filter; <code>pre_update_option_*</code> returns the old value during signed requests</td><td>CI: database value compared before and after every scenario, with a fixture plugin that tries to re-activate a skipped plugin mid-request</td></tr>
+        <tr><th scope="row">Object caches never hold a reduced list</th><td>Filters run after the cache lookup; nothing is written back</td><td>CI: Redis Object Cache on multisite, alloptions polled during the run</td></tr>
+        <tr><th scope="row">Network-activated plugins</th><td>Both option filters use one skip set</td><td>CI: multisite with one plugin network-active and its partner site-active</td></tr>
+        <tr><th scope="row">Dependencies stay loadable</th><td>Every tested set is closed under <code>Requires Plugins</code> and WooCommerce extension headers</td><td>Vectors: invariant checked on every step; CI: extension that fatals without its base</td></tr>
+        <tr><th scope="row">Visitors are unaffected</th><td>No token, no change; tokens bound to method, host, URI</td><td>CI: unsigned, forged and POST requests while a session is open</td></tr>
+        <tr><th scope="row">No admin "technical issue" emails</th><td>Recovery mode is disabled for signed requests only</td><td>Code review of <code>WP_Fatal_Error_Handler</code>; fatals reported by the loader instead</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>Proof in this browser</h2>
+    <p>The PHP suite writes <code>tests/vectors/vectors.json</code>: 170 scenarios with every step the PHP class takes. This button replays all of them with the JavaScript port that drives the simulator.</p>
+    <p class="replay"><button type="button" class="btn" id="replay">Replay the PHP vectors</button> <span id="replay-out" role="status">Not run yet.</span></p>
+
+    <h2 id="install">Install and run</h2>
+    <p>Needs PHP 7.4 or later (tested with WP-CLI 3.0.1 on WordPress 6.5 and latest) and write access to <code>wp-content/mu-plugins</code>.</p>
+    <pre class="code"><code>wp package install https://github.com/iammehedi1/wp-bisect.git
+
+# Which plugin breaks checkout? (healthy = HTTP 200 and the button is there)
+wp bisect run /checkout/ --status=200 --contains="Place order"
+
+# The site will not even load in WP-CLI? Read the plugin list without loading plugins.
+wp --skip-plugins bisect run /
+
+# Slow page, intermittent error, theme included, JSON for a ticket
+wp bisect run / --max-ttfb=800 --samples=5
+wp bisect run / --retries=2 --theme --format=json &gt; bisect.json</code></pre>
+
+    <h2>Compared with</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison with other tools">
+    <table class="facts">
+      <thead><tr><th scope="col">Tool</th><th scope="col">How it isolates</th><th scope="col">When it is the better choice</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">wp-bisect</th><td>Per-request skips through a signed token; automated search with checks</td><td>Production or staging where deactivating is not acceptable</td></tr>
+        <tr><th scope="row">wp-cli-plugin-bisect</th><td>Deactivates half the plugins for real, you judge each step</td><td>Local copies where real deactivation is harmless</td></tr>
+        <tr><th scope="row">Health Check &amp; Troubleshooting</th><td>Troubleshooting mode for one logged-in admin, plugins toggled by hand</td><td>Clicking through wp-admin without shell access</td></tr>
+        <tr><th scope="row"><code>wp --skip-plugins</code></th><td>Skips plugins for one WP-CLI process</td><td>Problems that reproduce in WP-CLI; wp-bisect uses it for <code>--cli</code> checks</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>wp-bisect is MIT licensed. Everything on this page is synthetic: the plugins, the theme and the requests. <a href="https://github.com/iammehedi1/wp-bisect">Source, tests and CI on GitHub</a>.</p>
+</footer>
+</body>
+</html>
