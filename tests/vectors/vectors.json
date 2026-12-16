@@ -88,8 +88,7 @@
                     {"phase": "search", "mask": "111111111111111111111000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111111111111111111111100", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111111111111111111111110", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "000000000000000000000001", "failed": true, "attempts": 1},
-                    {"phase": "verify", "mask": "111111111111111111111110", "failed": false, "attempts": 1}
+                    {"phase": "confirm", "mask": "000000000000000000000001", "failed": true, "attempts": 1}
                 ]
             }
         },
@@ -184,7 +183,6 @@
                     {"phase": "search", "mask": "111110000000000000100000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "000010000000000000100000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000010000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000000000100000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111101111111111111001111", "failed": false, "attempts": 1}
                 ]
             }
@@ -235,7 +233,6 @@
                     {"phase": "search", "mask": "111110100000000000000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "000001100000000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000001000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000100000000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111110011111111111111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -281,7 +278,6 @@
                     {"phase": "search", "mask": "111000000000000000000000", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "100000000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "110000000000000000000000", "failed": true, "attempts": 1},
-                    {"phase": "confirm", "mask": "110000000000000000000000", "failed": true, "attempts": 1},
                     {"phase": "verify", "mask": "101111111111111111111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -335,7 +331,6 @@
                     {"phase": "search", "mask": "111111110000000000110000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "000000001000000000110000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000000001000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000000000110000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111111110111111111101111", "failed": false, "attempts": 1}
                 ]
             }
@@ -386,7 +381,6 @@
                     {"phase": "search", "mask": "110000000000000000000100", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "100000000000000000000100", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "100000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000000000000100", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "000011111111111111111011", "failed": false, "attempts": 1}
                 ]
             }
@@ -445,7 +439,6 @@
                     {"phase": "confirm", "mask": "000010000001000000000010", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000010000001000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "000010000000000000000010", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000001000000000010", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111101111110111111111101", "failed": false, "attempts": 1}
                 ]
             }
@@ -553,7 +546,6 @@
                     {"phase": "verify", "mask": "111111111111110111111111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "111111111110000000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111111111111110111000000", "failed": true, "attempts": 1},
-                    {"phase": "search", "mask": "111111111111110000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111111111111110100000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111111111111110110000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "000000000000000010000000", "failed": false, "attempts": 1},
@@ -563,7 +555,6 @@
                     {"phase": "search", "mask": "111111000000000010000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "000001000000000010000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000001000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000000010000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111110111111110101111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -626,7 +617,6 @@
                     {"phase": "confirm", "mask": "000000001000000000000000", "failed": true, "attempts": 1},
                     {"phase": "verify", "mask": "111101110111111111111111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "111101110111100000000000", "failed": true, "attempts": 1},
-                    {"phase": "search", "mask": "111101000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111101110100000000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111101110110000000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111101110111000000000000", "failed": true, "attempts": 1},
@@ -725,7 +715,6 @@
                     {"phase": "search", "mask": "1110000000000010000000000", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1000000000000010000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "1000000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000010000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "0111111111111101111111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -874,8 +863,7 @@
                 "order": ["acme-seo"],
                 "steps": [
                     {"phase": "all", "mask": "1", "failed": true, "attempts": 1},
-                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "0", "failed": false, "attempts": 1}
+                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -911,10 +899,7 @@
                     {"phase": "all", "mask": "11", "failed": true, "attempts": 1},
                     {"phase": "none", "mask": "00", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "01", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "01", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "00", "failed": false, "attempts": 1}
+                    {"phase": "confirm", "mask": "01", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -954,7 +939,6 @@
                     {"phase": "none", "mask": "00000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "11000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "11100", "failed": true, "attempts": 1},
-                    {"phase": "confirm", "mask": "11100", "failed": true, "attempts": 1},
                     {"phase": "verify", "mask": "11011", "failed": false, "attempts": 1}
                 ]
             }
@@ -996,7 +980,6 @@
                     {"phase": "verify", "mask": "11111111111011", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "11111100000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "11111111100000", "failed": false, "attempts": 1},
-                    {"phase": "search", "mask": "11111111111000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "11111111111010", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00000000000010", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "11111000000010", "failed": true, "attempts": 1},
@@ -1008,7 +991,6 @@
                     {"phase": "search", "mask": "10001000000010", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "10001000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "10000000000010", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00001000000010", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "01110111111001", "failed": false, "attempts": 1}
                 ]
             }
@@ -1050,7 +1032,6 @@
                     {"phase": "search", "mask": "11000000000000000100", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "10000000000000000100", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "10000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000000100", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "01111111111111111011", "failed": false, "attempts": 1}
                 ]
             }
@@ -1084,10 +1065,7 @@
                     {"phase": "search", "mask": "100", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "110", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "001", "failed": false, "attempts": 1},
-                    {"phase": "search", "mask": "101", "failed": true, "attempts": 1},
-                    {"phase": "minimize", "mask": "100", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "001", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "000", "failed": false, "attempts": 1}
+                    {"phase": "search", "mask": "101", "failed": true, "attempts": 1}
                 ]
             }
         },
@@ -1156,11 +1134,7 @@
                     {"phase": "search", "mask": "110", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "001", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "101", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "011", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "110", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "101", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "011", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "000", "failed": false, "attempts": 1}
+                    {"phase": "confirm", "mask": "011", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -1201,7 +1175,6 @@
                     {"phase": "search", "mask": "1111010000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0000110000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000100000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000010000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111001111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1111000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1111001100", "failed": false, "attempts": 1},
@@ -1257,7 +1230,6 @@
                     {"phase": "confirm", "mask": "00001000001000001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00001000001000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "00001000000000001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000001000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11110011110111110", "failed": false, "attempts": 1}
                 ]
             }
@@ -1292,9 +1264,6 @@
                     {"phase": "search", "mask": "1001", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1101", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "0101", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "1100", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "1001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0101", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "0010", "failed": false, "attempts": 1}
                 ]
             }
@@ -1335,7 +1304,6 @@
                     {"phase": "search", "mask": "1100001001", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1000001001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "1000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000001001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "0111111110", "failed": false, "attempts": 1}
                 ]
             }
@@ -1393,7 +1361,6 @@
                     {"phase": "search", "mask": "11000000000000110000000000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "00100000000000110000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00100000000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000110000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11011111011111101101011111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -1486,7 +1453,6 @@
                     {"phase": "confirm", "mask": "000100000000000000001000001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000100000000000000001000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "000100000000000000000000001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000000000001000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111011111111111111110111110", "failed": false, "attempts": 1}
                 ]
             }
@@ -1561,7 +1527,6 @@
                     {"phase": "confirm", "mask": "001000010001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "001000010000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "001000000001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000010001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "110011101110", "failed": false, "attempts": 1}
                 ]
             }
@@ -1609,7 +1574,6 @@
                     {"phase": "search", "mask": "111111100000000000000001000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "000000010000000000000001000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000000010000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000000000000001000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111111101111111111111110111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -1657,7 +1621,6 @@
                     {"phase": "search", "mask": "11111111111111111111111110001", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00000000000000000000000010001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000000000000000000000010000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000000000000000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111111111111111111111101110", "failed": false, "attempts": 1}
                 ]
             }
@@ -1701,10 +1664,7 @@
                     {"phase": "search", "mask": "11001000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "11101000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "01101000000", "failed": false, "attempts": 1},
-                    {"phase": "search", "mask": "11101000000", "failed": true, "attempts": 1},
-                    {"phase": "minimize", "mask": "11100000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "10001000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "01101000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "01010111111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "01010110000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "01010111100", "failed": true, "attempts": 1},
@@ -1713,13 +1673,11 @@
                     {"phase": "verify", "mask": "01010110111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "01010100000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "01010110100", "failed": true, "attempts": 1},
-                    {"phase": "search", "mask": "01010110000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "00000000100", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "01010000100", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "01000000100", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "00010000100", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00010000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000100", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "01000110011", "failed": false, "attempts": 1}
                 ]
             }
@@ -1809,7 +1767,6 @@
                     {"phase": "search", "mask": "11111111111110100000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "00000000000001100000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000000000001000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000100000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111111111110011111101", "failed": false, "attempts": 1}
                 ]
             }
@@ -1962,7 +1919,6 @@
                     {"phase": "confirm", "mask": "00000000000110000000000000001000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000000000110000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "00000000000100000000000000001000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000010000000000000001000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111111111001111111111111110111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2033,7 +1989,6 @@
                     {"phase": "search", "mask": "111000", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "100000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "110000", "failed": true, "attempts": 1},
-                    {"phase": "confirm", "mask": "110000", "failed": true, "attempts": 1},
                     {"phase": "verify", "mask": "101111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2136,7 +2091,6 @@
                     {"phase": "confirm", "mask": "000000101000000000000000100000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000000101000000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "000000100000000000000000100000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000001000000000000000100000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111111010111111111110011011111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2183,7 +2137,6 @@
                     {"phase": "search", "mask": "11111111010000000000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00000001010000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000001000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000010000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111110101111111111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2263,7 +2216,6 @@
                     {"phase": "search", "mask": "11111111100000001", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00000000100000001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000000100000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111111011111110", "failed": false, "attempts": 1}
                 ]
             }
@@ -2302,7 +2254,6 @@
                     {"phase": "search", "mask": "1101000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0011000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0010000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0001000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1100111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2347,7 +2298,6 @@
                     {"phase": "confirm", "mask": "0011001001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0011001000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "0011000001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000001001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1110110110", "failed": false, "attempts": 1}
                 ]
             }
@@ -2385,8 +2335,6 @@
                     {"phase": "search", "mask": "110100", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "010100", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "110000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "100100", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "010100", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "001011", "failed": false, "attempts": 1}
                 ]
             }
@@ -2452,7 +2400,6 @@
                     {"phase": "search", "mask": "1111111111110001", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "0000000000010001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000000010000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111111111101110", "failed": false, "attempts": 1}
                 ]
             }
@@ -2493,7 +2440,6 @@
                     {"phase": "search", "mask": "111010000000000000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "000110000000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000100000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000010000000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111001111111111111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2521,8 +2467,7 @@
                 "order": ["p0"],
                 "steps": [
                     {"phase": "all", "mask": "1", "failed": true, "attempts": 1},
-                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "0", "failed": false, "attempts": 1}
+                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -2567,7 +2512,6 @@
                     {"phase": "search", "mask": "1111111111111000010000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0000000000000100010000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000000000100000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000000010000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111111111111011101111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2612,7 +2556,6 @@
                     {"phase": "search", "mask": "111111110100000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "000000010100000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000000010000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000100000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111111101011111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2650,7 +2593,6 @@
                     {"phase": "search", "mask": "111001000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "001001000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "001000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000001000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "110110111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2702,7 +2644,6 @@
                     {"phase": "search", "mask": "1111111111111111111101000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0000000000000000000011000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000000000000000010000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000000000001000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111111111111111111100011111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2744,7 +2685,6 @@
                     {"phase": "confirm", "mask": "011001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "011000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "010001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "001001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "100110", "failed": false, "attempts": 1}
                 ]
             }
@@ -2774,8 +2714,7 @@
                     {"phase": "all", "mask": "11", "failed": true, "attempts": 1},
                     {"phase": "none", "mask": "00", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "01", "failed": true, "attempts": 1},
-                    {"phase": "verify", "mask": "10", "failed": false, "attempts": 1}
+                    {"phase": "confirm", "mask": "01", "failed": true, "attempts": 1}
                 ]
             }
         },
@@ -2827,7 +2766,6 @@
                     {"phase": "confirm", "mask": "00010110100000000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00010110000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "00010000100000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000110100000000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11101100011111111111111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -2867,7 +2805,6 @@
                     {"phase": "confirm", "mask": "01101", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "01100", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "01001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00101", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "10010", "failed": false, "attempts": 1}
                 ]
             }
@@ -2923,7 +2860,6 @@
                     {"phase": "search", "mask": "1111111110000000000000010", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "0000010110000000000000010", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000110000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000010000000000000000010", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111111100111111111111101", "failed": false, "attempts": 1}
                 ]
             }
@@ -2951,8 +2887,7 @@
                 "order": ["p0"],
                 "steps": [
                     {"phase": "all", "mask": "1", "failed": true, "attempts": 1},
-                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "0", "failed": false, "attempts": 1}
+                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -3049,7 +2984,6 @@
                     {"phase": "search", "mask": "11110001", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00010001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00010000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11101110", "failed": false, "attempts": 1}
                 ]
             }
@@ -3092,8 +3026,6 @@
                     {"phase": "search", "mask": "10000100000000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "01000100000000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "11000000000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "10000100000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "01000100000000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "00111011111111111111111111111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "00111011111111110000000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "00111011111111111111110000000", "failed": true, "attempts": 1},
@@ -3106,7 +3038,6 @@
                     {"phase": "search", "mask": "00111000000000000001000000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00001000000000000001000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00001000000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000000001000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "00110011111111111110111111111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "00110011111111110000000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "00110011111111111110111000000", "failed": false, "attempts": 1},
@@ -3196,7 +3127,6 @@
                     {"phase": "confirm", "mask": "01000100100000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "01000100000000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "01000000100000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000100100000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "10111011011111111111111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "10111011011110000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "10111011011111111100000", "failed": false, "attempts": 1},
@@ -3209,7 +3139,6 @@
                     {"phase": "search", "mask": "10111011011110000010000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00100000000010000010000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000000000010000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00100000000000000010000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "10111011011100111101111", "failed": false, "attempts": 1}
                 ]
             }
@@ -3253,7 +3182,6 @@
                     {"phase": "search", "mask": "11111000000000000010000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00001000000000000010000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00001000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000000010000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11110111111111111101111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -3346,11 +3274,7 @@
                     {"phase": "search", "mask": "100", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "110", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "001", "failed": false, "attempts": 1},
-                    {"phase": "search", "mask": "101", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "111", "failed": true, "attempts": 1},
-                    {"phase": "minimize", "mask": "110", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "001", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "100", "failed": false, "attempts": 1}
+                    {"phase": "search", "mask": "101", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -3428,7 +3352,6 @@
                     {"phase": "search", "mask": "1111100010000000000000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "0000100010000000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000100000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000010000000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111001101111111111111111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1111001101111100000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1111001101111111111000000", "failed": false, "attempts": 1},
@@ -3443,7 +3366,6 @@
                     {"phase": "search", "mask": "1111001101111111111111010", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "0000000000000000000001010", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000000000000000001000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000000000000010", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111001101111111111110101", "failed": false, "attempts": 1}
                 ]
             }
@@ -3489,7 +3411,6 @@
                     {"phase": "search", "mask": "1111110000000010000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0000001000000010000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000001000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000010000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111110111111101111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -3540,7 +3461,6 @@
                     {"phase": "search", "mask": "11111111000000100", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "00000000001000100", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000000001000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000100", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111111000111011", "failed": false, "attempts": 1}
                 ]
             }
@@ -3583,7 +3503,6 @@
                     {"phase": "search", "mask": "11111100000000100", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00000100000000100", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000100000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000100", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111011111111011", "failed": false, "attempts": 1}
                 ]
             }
@@ -3660,7 +3579,6 @@
                     {"phase": "search", "mask": "1111111000000100000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "0000111000000100000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000111000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000100000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111110111111011111111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1111110111100000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1111110111111011100000", "failed": true, "attempts": 1},
@@ -3674,10 +3592,8 @@
                     {"phase": "search", "mask": "1111110111111010100000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0000000000000001100000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000000000001000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000000100000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111110111111010011111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1111110111000000000000", "failed": false, "attempts": 1},
-                    {"phase": "search", "mask": "1111110111111010000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1111110111111010011000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1111110111111010011100", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "0000000000000000000100", "failed": false, "attempts": 1},
@@ -3691,7 +3607,6 @@
                     {"phase": "confirm", "mask": "0010100000000000000100", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0010100000000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "0010000000000000000100", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000100000000000000100", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1101000111111010011011", "failed": false, "attempts": 1}
                 ]
             }
@@ -3719,8 +3634,7 @@
                 "order": ["p0"],
                 "steps": [
                     {"phase": "all", "mask": "1", "failed": true, "attempts": 1},
-                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "0", "failed": false, "attempts": 1}
+                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -3760,7 +3674,6 @@
                     {"phase": "search", "mask": "1111111000000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0000000100000000", "failed": true, "attempts": 1},
                     {"phase": "verify", "mask": "1111111011111111", "failed": true, "attempts": 1},
-                    {"phase": "search", "mask": "1111111000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1111111011110000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1111111011111100", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1111111011111000", "failed": false, "attempts": 1},
@@ -3824,10 +3737,7 @@
                     {"phase": "search", "mask": "100", "failed": true, "attempts": 1},
                     {"phase": "verify", "mask": "011", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "010", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "010", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "001", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "000", "failed": false, "attempts": 1}
+                    {"phase": "confirm", "mask": "001", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -3873,7 +3783,6 @@
                     {"phase": "search", "mask": "111110000000000001", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "000001000000000001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000001000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111110011111111110", "failed": false, "attempts": 1}
                 ]
             }
@@ -3947,8 +3856,6 @@
                     {"phase": "confirm", "mask": "0011", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1011", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "1010", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "1001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0011", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "0100", "failed": false, "attempts": 1}
                 ]
             }
@@ -3996,7 +3903,6 @@
                     {"phase": "confirm", "mask": "0000001100100000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000001100000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "0000001000100000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000100100000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111110011011111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -4076,7 +3982,6 @@
                     {"phase": "search", "mask": "10101", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "10100", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "10001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00101", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "01000", "failed": false, "attempts": 1}
                 ]
             }
@@ -4125,7 +4030,6 @@
                     {"phase": "confirm", "mask": "0100000100000100", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0100000100000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "0100000000000100", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000100000100", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1001110001111011", "failed": false, "attempts": 1}
                 ]
             }
@@ -4194,7 +4098,6 @@
                     {"phase": "none", "mask": "0000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1100", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1000", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "1100", "failed": true, "attempts": 1},
                     {"phase": "verify", "mask": "1011", "failed": false, "attempts": 1}
                 ]
             }
@@ -4241,7 +4144,6 @@
                     {"phase": "search", "mask": "11111111111111111111111111111010", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00000000000000000000000100001010", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000000000000000000000000001000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000000000000100000010", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111111111111111111111111110101", "failed": false, "attempts": 1}
                 ]
             }
@@ -4287,7 +4189,6 @@
                     {"phase": "search", "mask": "111111111111111111111010000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "000000000000000000000110000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000000000000000000000100000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000000000000010000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111111111111111111111001111", "failed": false, "attempts": 1}
                 ]
             }
@@ -4369,7 +4270,6 @@
                     {"phase": "confirm", "mask": "0000101101000000001000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000101101000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "0000100000000000001000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000001101000000001000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111011110111111110111", "failed": false, "attempts": 1}
                 ]
             }
@@ -4511,7 +4411,6 @@
                     {"phase": "confirm", "mask": "00001001000000100000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00001001000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "00001000000000100000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000001000000100000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11110110111111011111", "failed": false, "attempts": 1}
                 ]
             }
@@ -4565,7 +4464,6 @@
                     {"phase": "search", "mask": "1111111111111111110000000000110", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0000000000000000001000000000110", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000000000000001000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000000000000000000110", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111111111111111110111111111101", "failed": false, "attempts": 1}
                 ]
             }
@@ -4619,7 +4517,6 @@
                     {"phase": "confirm", "mask": "0000000001000000100000010000001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000001000000100000010000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000000000000100000000000001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000001000000000000010000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111111111111111011111101110110", "failed": false, "attempts": 1}
                 ]
             }
@@ -4702,7 +4599,6 @@
                     {"phase": "confirm", "mask": "00000010000010000010000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000010000010000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "00000010000000000010000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000010000010000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111101111101111101111111111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -4749,9 +4645,7 @@
                     {"phase": "search", "mask": "1110000100000000000000000000000", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1000000100000000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1100000100000000000000000000000", "failed": true, "attempts": 1},
-                    {"phase": "confirm", "mask": "1100000100000000000000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "1100000000000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000100000000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1011111011111111111111111111111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1011111011111111000000000000000", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1011111010000000000000000000000", "failed": false, "attempts": 1},
@@ -4764,7 +4658,6 @@
                     {"phase": "search", "mask": "1000000000010000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0010000000010000000000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0010000000000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000010000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1001111011101111111111111111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -4809,7 +4702,6 @@
                     {"phase": "search", "mask": "11111111111100000000001000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "00000000000110000000001000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000000000110000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000000000000001000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111111111100111111110111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -4843,8 +4735,6 @@
                     {"phase": "search", "mask": "100", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "110", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "010", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "100", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "010", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "001", "failed": false, "attempts": 1}
                 ]
             }
@@ -4887,9 +4777,7 @@
                     {"phase": "search", "mask": "11111000001000000", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "11000000001000000", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "10000000001000000", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "11000000001000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "11000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000001000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "10111101110111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -4934,7 +4822,6 @@
                     {"phase": "search", "mask": "1111111000000000000000001", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "1000001000000000000000001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "1000001000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000000000000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111110111111111111111110", "failed": false, "attempts": 1}
                 ]
             }
@@ -5021,7 +4908,6 @@
                     {"phase": "confirm", "mask": "00100110010001000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00100110010000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "00100110000001000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000110010001000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11011111101010111", "failed": false, "attempts": 1}
                 ]
             }
@@ -5049,8 +4935,7 @@
                 "order": ["p0"],
                 "steps": [
                     {"phase": "all", "mask": "1", "failed": true, "attempts": 1},
-                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "0", "failed": false, "attempts": 1}
+                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -5155,7 +5040,6 @@
                     {"phase": "search", "mask": "11111000100000000000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "00000100100000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00000100000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000100000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11111011011111111111111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "11111011011100000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "11111011011111111000000", "failed": false, "attempts": 1},
@@ -5205,7 +5089,6 @@
                     {"phase": "search", "mask": "100100000010", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "100100000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "100000000010", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000100000010", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "011011111101", "failed": false, "attempts": 1}
                 ]
             }
@@ -5375,7 +5258,6 @@
                     {"phase": "search", "mask": "100000010001000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "100000010000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "100000000001000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000010001000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "011111101110111", "failed": false, "attempts": 1}
                 ]
             }
@@ -5431,8 +5313,7 @@
                 "order": ["p0"],
                 "steps": [
                     {"phase": "all", "mask": "1", "failed": true, "attempts": 1},
-                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "0", "failed": false, "attempts": 1}
+                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -5478,7 +5359,6 @@
                     {"phase": "confirm", "mask": "001000100000010", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "001000100000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "001000000000010", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000100000010", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "110111010111101", "failed": false, "attempts": 1}
                 ]
             }
@@ -5552,9 +5432,6 @@
                     {"phase": "search", "mask": "111000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "001000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "101000000", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "111000000", "failed": true, "attempts": 1},
-                    {"phase": "minimize", "mask": "110000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "001000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "100111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -5650,8 +5527,7 @@
                 "order": ["p0"],
                 "steps": [
                     {"phase": "all", "mask": "1", "failed": true, "attempts": 1},
-                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "0", "failed": false, "attempts": 1}
+                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -5687,8 +5563,6 @@
                     {"phase": "confirm", "mask": "0011", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1011", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "1010", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "1001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0011", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "0100", "failed": false, "attempts": 1}
                 ]
             }
@@ -5822,7 +5696,6 @@
                     {"phase": "confirm", "mask": "0000000101001000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000101000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000100001000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000001001000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111111010110111111101", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "1111111010100000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "1111111010110111000000", "failed": true, "attempts": 1},
@@ -5834,7 +5707,6 @@
                     {"phase": "search", "mask": "1111111010100010000000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "0000000000100010000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000000000100000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000000010000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111111010010101111101", "failed": false, "attempts": 1}
                 ]
             }
@@ -5886,7 +5758,6 @@
                     {"phase": "confirm", "mask": "000010000000001010000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000010000000001000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "000010000000000010000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000001010000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111101111111110101111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -5929,7 +5800,6 @@
                     {"phase": "search", "mask": "11110000000001", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "00010000000001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "00010000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11100111111110", "failed": false, "attempts": 1}
                 ]
             }
@@ -5974,7 +5844,6 @@
                     {"phase": "search", "mask": "100001000001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "100001000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "100000000001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000001000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "001100111110", "failed": false, "attempts": 1}
                 ]
             }
@@ -6017,9 +5886,7 @@
                     {"phase": "search", "mask": "111111111111001", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111111111111101", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "000000000000011", "failed": true, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000010", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000000001", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "111111111111100", "failed": false, "attempts": 1}
+                    {"phase": "minimize", "mask": "000000000000010", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -6048,10 +5915,7 @@
                     {"phase": "all", "mask": "11", "failed": true, "attempts": 1},
                     {"phase": "none", "mask": "00", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "01", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "01", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "00", "failed": false, "attempts": 1}
+                    {"phase": "confirm", "mask": "01", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -6205,7 +6069,6 @@
                     {"phase": "confirm", "mask": "01100000010010000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "01100000010000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "01100000000010000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "00000000010010000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "11001111101101111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -6250,7 +6113,6 @@
                     {"phase": "confirm", "mask": "0011000001", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0011000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "0010000001", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0001000001", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1100011110", "failed": false, "attempts": 1}
                 ]
             }
@@ -6301,7 +6163,6 @@
                     {"phase": "confirm", "mask": "0000010010000001000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000010010000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "0000010000000001000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000010000001000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111101101111110111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -6335,9 +6196,6 @@
                     {"phase": "search", "mask": "100", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "110", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "011", "failed": false, "attempts": 1},
-                    {"phase": "search", "mask": "111", "failed": true, "attempts": 1},
-                    {"phase": "minimize", "mask": "100", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "011", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "010", "failed": false, "attempts": 1}
                 ]
             }
@@ -6386,10 +6244,8 @@
                     {"phase": "confirm", "mask": "01000000100000000000100000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "11110000100000000000100000000", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "11000000100000000000100000000", "failed": true, "attempts": 1},
-                    {"phase": "search", "mask": "11000000100000000000100000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "11000000100000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "10000000000000000000100000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "01000000100000000000100000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "01111111011111111111011111111", "failed": false, "attempts": 1}
                 ]
             }
@@ -6434,10 +6290,8 @@
                     {"phase": "search", "mask": "111111111000000010100000", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "111101100000000010100000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111111100000000010100000", "failed": true, "attempts": 1},
-                    {"phase": "search", "mask": "111111100000000010100000", "failed": true, "attempts": 1},
                     {"phase": "confirm", "mask": "000011100000000010100000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000010000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000001100000000010100000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111101111111111111011111", "failed": true, "attempts": 1},
                     {"phase": "search", "mask": "111101111111000000000000", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "111101111111111110000000", "failed": false, "attempts": 1},
@@ -6522,10 +6376,7 @@
                     {"phase": "all", "mask": "11", "failed": true, "attempts": 1},
                     {"phase": "none", "mask": "00", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "01", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "01", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "00", "failed": false, "attempts": 1}
+                    {"phase": "confirm", "mask": "01", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -6566,7 +6417,6 @@
                     {"phase": "search", "mask": "111111111101000000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "000000000011000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "000000000010000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000000000001000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "111111111100111111101", "failed": false, "attempts": 1}
                 ]
             }
@@ -6600,11 +6450,7 @@
                     {"phase": "search", "mask": "100", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "110", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "001", "failed": false, "attempts": 1},
-                    {"phase": "search", "mask": "101", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "111", "failed": true, "attempts": 1},
-                    {"phase": "minimize", "mask": "110", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "001", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "100", "failed": false, "attempts": 1}
+                    {"phase": "search", "mask": "101", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -6647,8 +6493,6 @@
                     {"phase": "search", "mask": "1000000001100000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0100000001100000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "1100000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "1000000001100000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0100000001100000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "0001011111011011", "failed": false, "attempts": 1}
                 ]
             }
@@ -6708,9 +6552,7 @@
                 "steps": [
                     {"phase": "all", "mask": "11", "failed": true, "attempts": 1},
                     {"phase": "none", "mask": "00", "failed": false, "attempts": 1},
-                    {"phase": "search", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "11", "failed": true, "attempts": 1},
-                    {"phase": "verify", "mask": "10", "failed": false, "attempts": 1}
+                    {"phase": "search", "mask": "10", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -6830,9 +6672,7 @@
                 "steps": [
                     {"phase": "all", "mask": "11", "failed": true, "attempts": 1},
                     {"phase": "none", "mask": "00", "failed": false, "attempts": 1},
-                    {"phase": "search", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "11", "failed": true, "attempts": 1},
-                    {"phase": "verify", "mask": "10", "failed": false, "attempts": 1}
+                    {"phase": "search", "mask": "10", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -6861,10 +6701,7 @@
                     {"phase": "all", "mask": "11", "failed": true, "attempts": 1},
                     {"phase": "none", "mask": "00", "failed": false, "attempts": 1},
                     {"phase": "search", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "confirm", "mask": "01", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "10", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "01", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "00", "failed": false, "attempts": 1}
+                    {"phase": "confirm", "mask": "01", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -6911,7 +6748,6 @@
                     {"phase": "confirm", "mask": "0000010000010010000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000010000010000000", "failed": false, "attempts": 1},
                     {"phase": "minimize", "mask": "0000010000000010000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000000010010000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111101111101101111", "failed": false, "attempts": 1}
                 ]
             }
@@ -6939,8 +6775,7 @@
                 "order": ["p0"],
                 "steps": [
                     {"phase": "all", "mask": "1", "failed": true, "attempts": 1},
-                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1},
-                    {"phase": "verify", "mask": "0", "failed": false, "attempts": 1}
+                    {"phase": "none", "mask": "0", "failed": false, "attempts": 1}
                 ]
             }
         },
@@ -6980,7 +6815,6 @@
                     {"phase": "search", "mask": "1110100000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0001100000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0001000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000100000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1110011111", "failed": false, "attempts": 1}
                 ]
             }
@@ -7021,7 +6855,6 @@
                     {"phase": "search", "mask": "1111100001000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "0000010001000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "0000010000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "0000000001000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "1111100110111", "failed": false, "attempts": 1}
                 ]
             }
@@ -7067,7 +6900,6 @@
                     {"phase": "search", "mask": "100010000000000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "confirm", "mask": "010010000000000000000000000000", "failed": true, "attempts": 1},
                     {"phase": "minimize", "mask": "010000000000000000000000000000", "failed": false, "attempts": 1},
-                    {"phase": "minimize", "mask": "000010000000000000000000000000", "failed": false, "attempts": 1},
                     {"phase": "verify", "mask": "101101111111111111111111111111", "failed": false, "attempts": 1}
                 ]
             }
