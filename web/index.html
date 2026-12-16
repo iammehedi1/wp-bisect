@@ -109,9 +109,9 @@
     <h2 id="safety-title">What happens on the server</h2>
     <ol class="sequence">
       <li><strong>The command writes two files.</strong> A must-use plugin <code>000-wp-bisect-loader.php</code> and <code>mu-plugins/wp-bisect/session.php</code> with a 256-bit key. The session file starts with <code>&lt;?php exit; ?&gt;</code>, so over HTTP it prints nothing; the loader reads it as text, so opcache never serves an old copy.</li>
-      <li><strong>Each step is one signed GET.</strong> The token names the plugins to skip and is bound to method, host and URI. It expires in 120 seconds; the session expires 15 minutes after the last step.</li>
+      <li><strong>Each step is one signed GET.</strong> The token names the plugins to skip and is bound to method, host and URI. It expires in 120 seconds; a <code>wp bisect run</code> session expires 15 minutes after the last step (manual mode uses a session cookie and <code>--ttl</code>, default 60 minutes).</li>
       <li><strong>The loader filters, it never writes.</strong> For a valid token it removes the skipped plugins from <code>option_active_plugins</code> and <code>site_option_active_sitewide_plugins</code>, blocks any write to those options during the request, sends <code>Cache-Control: no-store</code>, and records PHP fatals with the file and plugin they came from.</li>
-      <li><strong>Every other request is untouched.</strong> No header or cookie, no file read, no hook. Forged, expired, replayed-elsewhere and POST requests are refused.</li>
+      <li><strong>A request with no header, cookie or manual link is untouched.</strong> No file read and no hook. Forged, expired, replayed-elsewhere and POST requests are refused.</li>
       <li><strong>The files go away.</strong> On success, error, Ctrl-C or SIGTERM. After <code>kill -9</code> the session expires on its own and the next <code>wp bisect</code> command removes the files.</li>
     </ol>
 

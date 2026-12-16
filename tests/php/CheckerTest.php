@@ -140,4 +140,57 @@ final class CheckerTest extends TestCase {
 		$this->assertSame( 2.5, Checker::median( array( 4.0, 1.0, 2.0, 3.0 ) ) );
 		$this->assertSame( 0.0, Checker::median( array() ) );
 	}
+
+	public function test_ttfb_evidence_keeps_fractional_ms() {
+		$responses = array(
+			array( 'ttfb_ms' => 100.0 ), // Warm-up, discarded.
+			array( 'ttfb_ms' => 900.2 ),
+			array( 'ttfb_ms' => 900.8 ),
+			array( 'ttfb_ms' => 901.0 ),
+		);
+		$r         = $this->checker( array( 'max_ttfb' => 900, 'samples' => 3 ), $responses )->attempt( $this->skip(), 's1' );
+		$this->assertTrue( $r['failed'] );
+		$this->assertSame( 'median TTFB 900.8 ms > 900 ms (3 samples: 900.2, 900.8, 901)', $r['evidence'] );
+	}
+
+	public function test_cache_buster_query_goes_before_url_fragment() {
+		$c           = new Checker( array( 'url' => 'https://example.test:443/shop/#section' ), $this->session );
+		$seen        = '';
+		$c->transport = function ( $url ) use ( &$seen ) {
+			$seen = $url;
+			return array( 'status' => 200, 'headers' => array( 'x-wp-bisect' => 's1' ), 'body' => 'ok', 'ttfb_ms' => 1.0 );
+		};
+		$r            = $c->attempt( $this->skip(), 's1' );
+		$this->assertFalse( $r['failed'], $r['evidence'] );
+		$this->assertStringContainsString( '/shop/?wp-bisect=', $seen );
+		$this->assertStringEndsWith( '#section', $seen );
+	}
+
+	public function test_5xx_without_echo_fails_even_when_status_is_expected() {
+		$r = $this->checker( array( 'status' => 502 ), array( array( 'no_echo' => true, 'status' => 502 ) ) )->attempt( $this->skip(), 's1' );
+		$this->assertTrue( $r['failed'] );
+		$this->assertStringContainsString( 'without the X-WP-Bisect header', $r['evidence'] );
+	}
+
+	public function test_cli_stderr_evidence_does_not_split_utf8() {
+		$c           = new Checker( array( 'cli' => 'demo' ) );
+		$c->launcher = function () {
+			return (object) array( 'stdout' => '', 'stderr' => 'longer ' . str_repeat( '€', 100 ) . "\nsecond", 'return_code' => 1 );
+		};
+		$r           = $c->attempt( array( 'plugins' => array(), 'slugs' => array(), 'theme' => false ), 's1' );
+		$this->assertTrue( $r['failed'] );
+		$this->assertStringStartsWith( 'exit 1: longer ', $r['evidence'] );
+		$this->assertSame( 1, preg_match( '//u', $r['evidence'] ) );
+	}
+
+	public function test_connect_to_port_handles_uppercase_scheme() {
+		$m = new \ReflectionMethod( Checker::class, 'port_for_url' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$m->setAccessible( true );
+		}
+		$this->assertSame( 443, $m->invoke( null, 'HTTPS://example.test/shop/' ) );
+		$this->assertSame( 443, $m->invoke( null, 'https://example.test/shop/' ) );
+		$this->assertSame( 80, $m->invoke( null, 'HTTP://example.test/shop/' ) );
+		$this->assertSame( 8443, $m->invoke( null, 'HTTPS://example.test:8443/shop/' ) );
+	}
 }

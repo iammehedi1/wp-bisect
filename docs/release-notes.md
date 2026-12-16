@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased: hardening pass
+
+- Fixed manual-mode links for URLs with an explicit default port, misleading fractional TTFB evidence, `--connect-to` default-port selection for uppercase schemes, CRLF handling in Markdown reports and fatal attribution, trailing-newline truncation bypass, UTF-8-safe truncation and invalid-UTF-8 fatal payloads, malformed session state handling (including missing required session fields and incomplete manual sessions, with the CLI and loader validating the same schema), array-typed cookie/query values, session cleanup when saving a manual step fails, URL fragments defeating the cache-buster, 5xx responses without the loader echo under an explicit `--status`, repeated text filters, uppercase URL schemes, and open redirect targets in link exchange.
+- Docs: README notes the single-use, host/URI-bound manual link; the explainer distinguishes the 15-minute `run` session from manual `--ttl` and narrows the untouched-request statement.
+- Checks run locally (macOS, PHP 8.6, Node 24): `vendor/bin/phpunit` 409 tests, 899 assertions, OK; `vendor/bin/phpstan analyse --no-progress --memory-limit=1G` (config level 8) no errors; `php bin/generate-vectors.php --check` 170 cases up to date; `npm test` 172 of 172 pass; `bash -n tests/integration/run.sh tests/integration/setup-site.sh` syntax OK; `CHROMIUM_PATH=<installed chrome-headless-shell> node tests/e2e/page.mjs http://127.0.0.1:18183/ <outdir>` against a local static build (desktop and mobile, keyboard path) OK. The default Playwright browser build was not installed, so an existing cached headless shell was used.
+- Not run locally: the WordPress integration scenarios in `tests/integration/run.sh` (need WordPress, MySQL, WP-CLI; CI runs them on PHP 7.4/8.1/8.3), the nginx/PHP-FPM multisite + Redis job, and `wp package install` from GitHub. `shellcheck` and `actionlint` are not installed on this machine, so only `bash -n` syntax checks were run.
+
 ## 2026-12-16: v1.0.1
 
 - Security (low), credit: independent security review (CommandCode). `exchange_link()` documented the manual-mode link as one-time but never marked it used and did not bind it to a URI, so a leaked link could be replayed until expiry to mint several 24-hour cookies. Links now carry a random single-use id, claimed atomically with an exclusive-create marker (`fopen(..., 'x')`) in the session directory, and are bound to host and URI. Markers are removed by `wp bisect reset` and stale-session clean-up.

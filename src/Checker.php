@@ -111,13 +111,15 @@ final class Checker {
 		if ( $ttfb && $median > (float) $this->o['max_ttfb'] ) {
 			return array(
 				'failed'   => true,
-				'evidence' => sprintf( 'median TTFB %d ms > %d ms (%d samples: %s)', $median, $this->o['max_ttfb'], count( $samples ), implode( ', ', array_map( 'intval', $samples ) ) ),
+				'evidence' => sprintf( 'median TTFB %s ms > %d ms (%d samples: %s)', self::format_ms( $median ), (int) $this->o['max_ttfb'], count( $samples ), implode( ', ', array_map( function ( $t ) {
+					return self::format_ms( $t );
+				}, $samples ) ) ),
 				'ttfb_ms'  => $median,
 				'fatal'    => null,
 				'status'   => $status,
 			);
 		}
-		$evidence = 'HTTP ' . $status . ( $ttfb ? sprintf( ', median TTFB %d ms', $median ) : '' );
+		$evidence = 'HTTP ' . $status . ( $ttfb ? sprintf( ', median TTFB %s ms', self::format_ms( $median ) ) : '' );
 		return array( 'failed' => false, 'evidence' => $evidence, 'ttfb_ms' => $median, 'fatal' => null, 'status' => $status );
 	}
 
@@ -128,7 +130,9 @@ final class Checker {
 	public function judge_response( array $r ): ?string {
 		$why = array();
 		$exp = $this->o['status'];
-		if ( null === $exp ? $r['status'] >= 500 : (int) $r['status'] !== (int) $exp ) {
+		if ( ! empty( $r['not_loader'] ) ) {
+			$why[] = 'HTTP ' . $r['status'] . ( null === $exp ? '' : " (expected $exp)" ) . ' without the X-WP-Bisect header';
+		} elseif ( null === $exp ? $r['status'] >= 500 : (int) $r['status'] !== (int) $exp ) {
 			$why[] = 'HTTP ' . $r['status'] . ( null === $exp ? '' : " (expected $exp)" );
 		}
 		if ( $this->o['fatal'] && null !== $r['fatal'] ) {
@@ -153,7 +157,7 @@ final class Checker {
 	 * because then the result says nothing about the skip set.
 	 *
 	 * @param array{plugins: string[], slugs: string[], theme: bool} $skip
-	 * @return array{status: int, headers: array<string, string>, body: string, ttfb_ms: float, fatal: array<string, mixed>|null}
+	 * @return array{status: int, headers: array<string, string>, body: string, ttfb_ms: float, fatal: array<string, mixed>|null, not_loader?: bool}
 	 */
 	public function fetch( array $skip, string $step ): array {
 		if ( null === $this->session ) {
@@ -161,16 +165,24 @@ final class Checker {
 		}
 		$url = (string) $this->o['url'];
 		if ( $this->o['cache_buster'] ) {
+			$fragment = '';
+			$hash     = strpos( $url, '#' );
+			if ( false !== $hash ) {
+				$fragment = substr( $url, $hash );
+				$url      = substr( $url, 0, $hash );
+			}
 			// A unique query string keeps full-page caches from answering instead of WordPress.
-			$url .= ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'wp-bisect=' . bin2hex( random_bytes( 4 ) );
+			$url .= ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'wp-bisect=' . bin2hex( random_bytes( 4 ) ) . $fragment;
 		}
 		$parts = parse_url( $url );
 		if ( ! is_array( $parts ) || ! isset( $parts['host'], $parts['scheme'] ) ) {
 			throw new \RuntimeException( "Not an absolute URL: $url" );
 		}
 		// curl leaves a default port out of the Host header, so the token must too.
-		$default = 'https' === strtolower( $parts['scheme'] ) ? 443 : 80;
-		$host    = strtolower( $parts['host'] ) . ( isset( $parts['port'] ) && $parts['port'] !== $default ? ':' . $parts['port'] : '' );
+		$host = Session::host_for_url( $url );
+		if ( null === $host ) {
+			throw new \RuntimeException( "Not an absolute URL: $url" );
+		}
 		$uri   = ( isset( $parts['path'] ) ? $parts['path'] : '/' ) . ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' );
 		$token = $this->session->request_token( 'GET', $host, $uri, $skip['plugins'], $skip['theme'], $step );
 		$this->requests++;
@@ -187,7 +199,8 @@ final class Checker {
 			if ( $r['status'] >= 500 ) {
 				// Not answered by our loader, but a 5xx: PHP died before WordPress ran
 				// mu-plugins (segfault, OOM kill) or the proxy timed out. That is a failure.
-				$r['fatal'] = null;
+				$r['fatal']      = null;
+				$r['not_loader'] = true;
 				return $r;
 			}
 			throw new \RuntimeException( sprintf(
@@ -264,7 +277,7 @@ final class Checker {
 		if ( '' !== (string) $this->o['connect_to'] ) {
 			$p                          = parse_url( $url );
 			$host                       = is_array( $p ) && isset( $p['host'] ) ? $p['host'] : '';
-			$port                       = isset( $p['port'] ) ? $p['port'] : ( isset( $p['scheme'] ) && 'https' === $p['scheme'] ? 443 : 80 );
+			$port                       = self::port_for_url( $url );
 			$opts[ CURLOPT_CONNECT_TO ] = array( $host . ':' . $port . ':' . $this->o['connect_to'] );
 		}
 		curl_setopt_array( $ch, $opts );
@@ -302,7 +315,7 @@ final class Checker {
 		$why    = array();
 		if ( 0 !== (int) $r->return_code ) {
 			$first = trim( (string) strtok( trim( (string) $r->stderr ) . "\n", "\n" ) );
-			$why[] = 'exit ' . $r->return_code . ( '' !== $first ? ': ' . substr( $first, 0, 200 ) : '' );
+			$why[] = 'exit ' . $r->return_code . ( '' !== $first ? ': ' . self::clip( $first, 200 ) : '' );
 		}
 		foreach ( (array) $this->o['contains'] as $t ) {
 			if ( false === strpos( $out, (string) $t ) ) {
@@ -333,5 +346,31 @@ final class Checker {
 		sort( $xs );
 		$n = count( $xs );
 		return 1 === $n % 2 ? (float) $xs[ intdiv( $n, 2 ) ] : ( $xs[ $n / 2 - 1 ] + $xs[ $n / 2 ] ) / 2;
+	}
+
+	/** @param float|int $ms */
+	private static function format_ms( $ms ): string {
+		return rtrim( rtrim( sprintf( '%.6F', (float) $ms ), '0' ), '.' );
+	}
+
+	/** @param string $url */
+	private static function port_for_url( $url ): int {
+		$parts = parse_url( (string) $url );
+		if ( ! is_array( $parts ) ) {
+			return 80;
+		}
+		if ( isset( $parts['port'] ) ) {
+			return (int) $parts['port'];
+		}
+		return isset( $parts['scheme'] ) && 'https' === strtolower( (string) $parts['scheme'] ) ? 443 : 80;
+	}
+
+	/** @param string $s */
+	private static function clip( $s, int $max = 200 ): string {
+		$s = (string) $s;
+		if ( preg_match( '/^.{0,' . $max . '}/us', $s, $m ) ) {
+			return $m[0];
+		}
+		return strlen( $s ) > $max ? substr( $s, 0, $max ) : $s;
 	}
 }

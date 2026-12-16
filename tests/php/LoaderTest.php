@@ -2,6 +2,8 @@
 namespace WPBisect\Tests;
 
 use PHPUnit\Framework\TestCase;
+use WPBisect\Bisector;
+use WPBisect\Inventory;
 use WPBisect\Session;
 
 require_once __DIR__ . '/../../loader/wp-bisect-loader.php';
@@ -225,5 +227,128 @@ final class LoaderTest extends TestCase {
 		unset( $run['manual'] );
 		$this->assertNull( \WP_Bisect_Loader::check_link( $link, $run, 'example.test', '/shop/', time() ), 'not in manual mode' );
 		$this->assertNotNull( \WP_Bisect_Loader::check_link( $link, $state, 'EXAMPLE.test', '/shop/', time() ) );
+	}
+
+	public function test_default_port_is_left_out_of_manual_link_host() {
+		$state = $this->manual_state();
+		$host  = Session::host_for_url( 'https://example.test:443/shop/' );
+		$this->assertSame( 'example.test', $host );
+		$this->assertSame( 'example.test:8443', Session::host_for_url( 'https://example.test:8443/shop/' ) );
+		$this->assertSame( 'example.test', Session::host_for_url( 'http://EXAMPLE.test:80/' ) );
+		$link = $this->session->link_token( (string) $host, '/shop/' );
+		$this->assertNotNull( \WP_Bisect_Loader::check_link( $link, $state, 'example.test', '/shop/', time() ) );
+		$wrong = $this->session->link_token( 'example.test:443', '/shop/' );
+		$this->assertNull( \WP_Bisect_Loader::check_link( $wrong, $state, 'example.test', '/shop/', time() ), 'an explicit default port does not match the browser Host header' );
+	}
+
+	public function test_describe_error_trims_crlf_and_keeps_utf8_valid() {
+		$crlf = \WP_Bisect_Loader::describe_error( array( 'type' => 1, 'message' => "boom\r\nsecond", 'file' => '/x.php', 'line' => 2 ) );
+		$this->assertSame( 'boom', $crlf['message'] );
+		$long = \WP_Bisect_Loader::describe_error( array( 'type' => 1, 'message' => 'a' . str_repeat( '€', 400 ), 'file' => '/x.php', 'line' => 2 ) );
+		$this->assertSame( 1, preg_match( '//u', $long['message'] ) );
+		preg_match_all( '/./us', $long['message'], $m );
+		$this->assertCount( 300, $m[0] );
+	}
+
+	public function test_fatal_with_invalid_utf8_is_still_reported() {
+		if ( DIRECTORY_SEPARATOR === '\\' || ! function_exists( 'shell_exec' ) ) {
+			$this->markTestSkipped( 'shell_exec is unavailable on this platform.' );
+		}
+		$script = sys_get_temp_dir() . '/wp-bisect-fatal-' . bin2hex( random_bytes( 4 ) ) . '.php';
+		$loader = realpath( __DIR__ . '/../../loader/wp-bisect-loader.php' );
+		file_put_contents( $script, "<?php\nerror_reporting(E_ALL);\nrequire " . var_export( $loader, true ) . ";\nregister_shutdown_function(array('WP_Bisect_Loader', 'on_shutdown'));\ntrigger_error(\"boom \\xff byte\", E_USER_ERROR);\n" );
+		try {
+			$out   = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' -d display_errors=0 ' . escapeshellarg( $script ) . ' 2>/dev/null' );
+			$fatal = \WPBisect\Checker::extract_fatal( array(), $out );
+			$this->assertIsArray( $fatal );
+			$this->assertStringContainsString( 'boom', (string) $fatal['message'] );
+		} finally {
+			@unlink( $script );
+		}
+	}
+
+	/** @return array<string, mixed> */
+	private function valid_manual_state(): array {
+		$inv     = Inventory::build( array( 'a/a.php' ), array(), array( 'a/a.php' => array( 'Name' => 'A' ) ) );
+		$machine = new Bisector( $inv->ids(), $inv->deps );
+		$state   = $this->session->state;
+		$state['mode']   = 'manual';
+		$state['manual'] = array(
+			'url'       => 'https://example.test/',
+			'inventory' => array( 'candidates' => $inv->candidates, 'deps' => $inv->deps, 'kept' => $inv->kept ),
+			'machine'   => $machine->export(),
+			'history'   => array(),
+			'step'      => 0,
+			'skip'      => array(),
+			'theme'     => false,
+		);
+		return $state;
+	}
+
+	public function test_valid_manual_state_is_accepted_by_both_readers() {
+		$file = $this->session->state_file();
+		file_put_contents( $file, "<?php exit; ?>\n" . json_encode( $this->valid_manual_state() ) );
+		$s = new Session( $this->dir . '/mu-plugins' );
+		$this->assertIsArray( $s->state );
+		$this->assertIsArray( \WP_Bisect_Loader::read_state( $file ) );
+	}
+
+	public function test_malformed_session_state_is_ignored() {
+		$file  = $this->session->state_file();
+		$valid = $this->valid_manual_state();
+		$cases = array(
+			'[]',
+			'{"sid":[],"key":"x","expires":1}',
+			'{"sid":"s","key":"k","expires":"soon"}',
+			'{bad',
+			'{"sid":"s","key":"k","mode":"manual","created":1,"expires":9999999999,"ttl":60,"manual":{"url":"/","inventory":[],"machine":[],"history":[],"step":0,"skip":[],"theme":false}}',
+			'{"sid":"s","key":"k","mode":"run","created":1,"expires":9999999999,"ttl":60,"candidates":["a",[]]}',
+			'{"sid":"s","key":"k","mode":"run","created":1,"expires":9999999999,"ttl":60,"fallback_theme":{"template":"x"}}',
+			'{"sid":"s","key":"k","mode":"bogus","created":1,"expires":9999999999,"ttl":60}',
+		);
+		foreach ( array( 'mode', 'created', 'ttl' ) as $key ) {
+			$bad = $valid;
+			unset( $bad[ $key ] );
+			$cases[] = json_encode( $bad );
+		}
+		$shallow = $valid;
+		$shallow['manual']['inventory'] = array();
+		$shallow['manual']['machine']   = array();
+		$cases[]                        = json_encode( $shallow );
+		foreach ( $cases as $body ) {
+			file_put_contents( $file, "<?php exit; ?>\n" . $body );
+			$s = new Session( $this->dir . '/mu-plugins' );
+			$this->assertNull( $s->state, $body );
+			$this->assertTrue( $s->expired(), $body );
+			$this->assertNull( \WP_Bisect_Loader::read_state( $file ), $body );
+		}
+	}
+
+	public function test_save_refuses_state_with_invalid_utf8() {
+		$this->session->state['candidates'] = array( "a/\xff.php" );
+		$this->expectException( \RuntimeException::class );
+		$this->session->save();
+	}
+
+	public function test_array_cookie_or_header_is_ignored() {
+		$server = $this->server( array( 'x' ) );
+		$this->assertNull( \WP_Bisect_Loader::authorize( $this->state(), $server, array(), time() ) );
+		$server = array( 'REQUEST_METHOD' => 'GET', 'HTTP_HOST' => 'example.test' );
+		$this->assertNull( \WP_Bisect_Loader::authorize( $this->state(), $server, array( 'wp_bisect' => array( 'x' ) ), time() ) );
+	}
+
+	public function test_link_parameter_handles_malformed_query_values() {
+		$this->assertNull( \WP_Bisect_Loader::link_parameter( array() ) );
+		$this->assertSame( 'tok', \WP_Bisect_Loader::link_parameter( array( 'wp_bisect_link' => 'tok' ) ) );
+		$this->assertSame( '', \WP_Bisect_Loader::link_parameter( array( 'wp_bisect_link' => array( 'x' ) ) ) );
+	}
+
+	public function test_redirect_location_stays_on_same_site() {
+		$this->assertSame( '/shop/', \WP_Bisect_Loader::redirect_location( '/shop/' ) );
+		$this->assertSame( '/', \WP_Bisect_Loader::redirect_location( '/' ) );
+		$this->assertSame( '/', \WP_Bisect_Loader::redirect_location( '//evil.example/x' ) );
+		$this->assertSame( '/', \WP_Bisect_Loader::redirect_location( '/\\evil.example/' ) );
+		$this->assertSame( '/', \WP_Bisect_Loader::redirect_location( 'https://evil.example/' ) );
+		$this->assertSame( '/', \WP_Bisect_Loader::redirect_location( "/a\r\nb" ) );
 	}
 }

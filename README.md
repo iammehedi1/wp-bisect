@@ -120,7 +120,7 @@ PHPStan level 8 runs on `src/`, the loader and `command.php`.
 - Drop-ins (`object-cache.php`, `advanced-cache.php`), other must-use plugins and core cannot be skipped. If the failure comes from them the result is "still fails with every candidate skipped".
 - A full-page cache or CDN in front of PHP may answer instead of WordPress. Signed requests use a cache-busting query string and the loader sends `no-store`, but an edge rule that ignores both will make the run abort (no echo header). Use `--connect-to=<address>` to go straight to the origin.
 - A captured request token can be replayed for its remaining lifetime (at most 120 s), only for the same method, host and URI, and only while the session exists.
-- The manual-mode link travels in a query string and can land in access logs. It expires after 10 minutes and only works while the session exists.
+- The manual-mode link travels in a query string and can land in access logs. It is single use, is bound to its host and URI, expires after 10 minutes, and only works while the session exists.
 - For signed requests, WordPress recovery mode is turned off so a fatal does not pause plugins or email the admin; the loader reports the fatal instead.
 - The theme candidate needs an installed fallback theme (`WP_DEFAULT_THEME` or a Twenty-something theme).
 

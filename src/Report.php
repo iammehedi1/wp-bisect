@@ -89,7 +89,7 @@ final class Report {
 				'set'      => self::set_label( $s, 4 ),
 				'result'   => $s['failed'] ? 'FAIL' : 'pass',
 				'attempts' => (string) $s['attempts'],
-				'evidence' => strlen( $s['evidence'] ) > 90 ? substr( $s['evidence'], 0, 87 ) . '...' : $s['evidence'],
+				'evidence' => self::clip( $s['evidence'], 90 ),
 			);
 		}
 		return $rows;
@@ -168,6 +168,18 @@ final class Report {
 
 	/** @param string $s */
 	private static function cell( $s ): string {
-		return str_replace( array( '|', "\n" ), array( '\\|', ' ' ), (string) $s );
+		return str_replace( array( '|', "\r\n", "\r", "\n" ), array( '\\|', ' ', ' ', ' ' ), (string) $s );
+	}
+
+	/** @param string $s */
+	private static function clip( $s, int $max = 90 ): string {
+		$s = (string) $s;
+		if ( preg_match( '/^.{0,' . $max . '}\z/us', $s ) ) {
+			return $s;
+		}
+		if ( preg_match( '/^.{0,' . ( $max - 3 ) . '}/us', $s, $m ) ) {
+			return $m[0] . '...';
+		}
+		return strlen( $s ) > $max ? substr( $s, 0, $max - 3 ) . '...' : $s;
 	}
 }

@@ -246,8 +246,12 @@ final class Command {
 			'skip'      => array(),
 			'theme'     => false,
 		);
-		$this->advance( $session, $machine, $inv );
-		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) . ( wp_parse_url( $url, PHP_URL_PORT ) ? ':' . wp_parse_url( $url, PHP_URL_PORT ) : '' );
+		try {
+			$this->advance( $session, $machine, $inv );
+		} catch ( \RuntimeException $e ) {
+			WP_CLI::error( $e->getMessage() );
+		}
+		$host  = (string) Session::host_for_url( $url );
 		$path  = (string) wp_parse_url( $url, PHP_URL_PATH );
 		$query = (string) wp_parse_url( $url, PHP_URL_QUERY );
 		$uri   = ( '' === $path ? '/' : $path ) . ( '' === $query ? '' : '?' . $query );
@@ -306,14 +310,18 @@ final class Command {
 		if ( null === $st ) {
 			WP_CLI::warning( 'The loader is installed but has no session file, so it does nothing. Remove it with `wp bisect reset`.' );
 		} else {
+			$mode    = isset( $st['mode'] ) ? (string) $st['mode'] : '';
+			$sid     = isset( $st['sid'] ) ? (string) $st['sid'] : '';
+			$created = isset( $st['created'] ) ? (int) $st['created'] : 0;
+			$expires = isset( $st['expires'] ) ? (int) $st['expires'] : 0;
 			WP_CLI::log( sprintf(
 				'%s session %s, started %s ago, %s.',
-				ucfirst( (string) $st['mode'] ),
-				$st['sid'],
-				human_time_diff( (int) $st['created'] ),
-				$session->expired() ? 'expired (the loader is inert)' : 'expires in ' . human_time_diff( time(), (int) $st['expires'] )
+				ucfirst( $mode ),
+				$sid,
+				human_time_diff( $created ),
+				$session->expired() ? 'expired (the loader is inert)' : 'expires in ' . human_time_diff( time(), $expires )
 			) );
-			if ( 'manual' === $st['mode'] && ! empty( $st['manual'] ) ) {
+			if ( 'manual' === ( $st['mode'] ?? '' ) && ! empty( $st['manual'] ) ) {
 				$this->print_manual_step( $session );
 			}
 		}
@@ -344,7 +352,7 @@ final class Command {
 	private function judge( $failed ): void {
 		$session = new Session( WPMU_PLUGIN_DIR );
 		$st      = $session->state;
-		if ( null === $st || 'manual' !== $st['mode'] || empty( $st['manual'] ) ) {
+		if ( null === $st || 'manual' !== ( $st['mode'] ?? '' ) || empty( $st['manual'] ) ) {
 			WP_CLI::error( 'No manual session. Start one with `wp bisect start`.' );
 		}
 		if ( $session->expired() ) {
@@ -376,7 +384,11 @@ final class Command {
 			'ms'       => 0,
 		);
 		$machine->record( $failed );
-		$this->advance( $session, $machine, $inv );
+		try {
+			$this->advance( $session, $machine, $inv );
+		} catch ( \RuntimeException $e ) {
+			WP_CLI::error( $e->getMessage() );
+		}
 		$this->print_manual_step( $session );
 	}
 
@@ -389,7 +401,12 @@ final class Command {
 		$session->state['manual']['theme']   = $skip['theme'];
 		$session->state['manual']['step']    = null === $next ? 'done' : (int) $session->state['manual']['step'] + 1;
 		$session->state['expires']           = time() + (int) $session->state['ttl'];
-		$session->save();
+		try {
+			$session->save();
+		} catch ( \RuntimeException $e ) {
+			$session->destroy();
+			throw $e;
+		}
 	}
 
 	private function print_manual_step( Session $session ): void {
@@ -461,11 +478,24 @@ final class Command {
 	 */
 	private function check_options( array $args, array $assoc ): array {
 		$cli = (string) Utils\get_flag_value( $assoc, 'cli', '' );
+		$list = function ( $key ) use ( $assoc ) {
+			if ( ! isset( $assoc[ $key ] ) ) {
+				return array();
+			}
+			$raw  = is_array( $assoc[ $key ] ) ? $assoc[ $key ] : array( $assoc[ $key ] );
+			$out  = array();
+			foreach ( $raw as $value ) {
+				if ( is_scalar( $value ) ) {
+					$out[] = (string) $value;
+				}
+			}
+			return $out;
+		};
 		$o   = array(
 			'url'          => '' === $cli ? $this->target_url( isset( $args[0] ) ? $args[0] : '/' ) : '',
 			'status'       => isset( $assoc['status'] ) ? (int) $assoc['status'] : null,
-			'contains'     => isset( $assoc['contains'] ) ? array( (string) $assoc['contains'] ) : array(),
-			'not_contains' => isset( $assoc['not-contains'] ) ? array( (string) $assoc['not-contains'] ) : array(),
+			'contains'     => $list( 'contains' ),
+			'not_contains' => $list( 'not-contains' ),
 			'fatal'        => (bool) Utils\get_flag_value( $assoc, 'fatal', true ),
 			'max_ttfb'     => isset( $assoc['max-ttfb'] ) ? (int) $assoc['max-ttfb'] : null,
 			'samples'      => max( 1, (int) Utils\get_flag_value( $assoc, 'samples', 5 ) ),
@@ -497,7 +527,7 @@ final class Command {
 		$host  = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 		$own   = array( strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ), strtolower( (string) wp_parse_url( site_url(), PHP_URL_HOST ) ) );
 		$parts = wp_parse_url( $url );
-		if ( ! is_array( $parts ) || ! isset( $parts['scheme'] ) || ! in_array( $parts['scheme'], array( 'http', 'https' ), true ) || '' === $host ) {
+		if ( ! is_array( $parts ) || ! isset( $parts['scheme'] ) || ! in_array( strtolower( (string) $parts['scheme'] ), array( 'http', 'https' ), true ) || '' === $host ) {
 			WP_CLI::error( "Not a URL or path: $arg" );
 		}
 		if ( ! in_array( $host, $own, true ) ) {
@@ -514,7 +544,11 @@ final class Command {
 		}
 		$st = $session->state;
 		if ( null !== $st && ! $session->expired() && ! $this->is_dead_run( $st ) ) {
-			WP_CLI::error( sprintf( 'Another wp-bisect session (%s, started %s ago) is active. Finish it, or end it with `wp bisect reset`.', $st['mode'], human_time_diff( (int) $st['created'] ) ) );
+			WP_CLI::error( sprintf(
+				'Another wp-bisect session (%s, started %s ago) is active. Finish it, or end it with `wp bisect reset`.',
+				(string) ( $st['mode'] ?? '' ),
+				human_time_diff( isset( $st['created'] ) ? (int) $st['created'] : 0 )
+			) );
 		}
 		$session->destroy();
 		WP_CLI::warning( 'Removed files left by an interrupted wp-bisect session.' );
@@ -522,7 +556,7 @@ final class Command {
 
 	/** @param array<string, mixed> $st */
 	private function is_dead_run( array $st ): bool {
-		if ( 'run' !== $st['mode'] || empty( $st['pid'] ) || ! function_exists( 'posix_kill' ) ) {
+		if ( 'run' !== ( $st['mode'] ?? '' ) || empty( $st['pid'] ) || ! function_exists( 'posix_kill' ) ) {
 			return false;
 		}
 		if ( posix_kill( (int) $st['pid'], 0 ) ) {
@@ -687,7 +721,7 @@ final class Command {
 			}
 		}
 		if ( 'json' === $format ) {
-			WP_CLI::line( (string) wp_json_encode( $r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
+			WP_CLI::line( (string) wp_json_encode( $r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE ) );
 			return;
 		}
 		if ( 'markdown' === $format ) {

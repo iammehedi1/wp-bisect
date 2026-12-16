@@ -54,7 +54,163 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 				return null;
 			}
 			$state = json_decode( substr( $raw, strlen( self::STATE_PREFIX ) ), true );
-			return is_array( $state ) && isset( $state['sid'], $state['key'], $state['expires'] ) ? $state : null;
+			return is_array( $state ) && self::state_is_valid( $state ) ? $state : null;
+		}
+
+		/** @param array<string, mixed> $state */
+		private static function state_is_valid( array $state ): bool {
+			if ( ! isset( $state['sid'], $state['key'], $state['expires'], $state['mode'], $state['created'], $state['ttl'] )
+				|| ! is_string( $state['sid'] ) || ! is_string( $state['key'] ) || ! is_string( $state['mode'] )
+				|| ! in_array( $state['mode'], array( 'run', 'manual' ), true )
+				|| ! is_numeric( $state['expires'] ) || ! is_numeric( $state['created'] ) || ! is_numeric( $state['ttl'] ) ) {
+				return false;
+			}
+			foreach ( array( 'pid' => 'is_numeric', 'perm_ref' => 'is_string' ) as $key => $check ) {
+				if ( array_key_exists( $key, $state ) && ! $check( $state[ $key ] ) ) {
+					return false;
+				}
+			}
+			if ( array_key_exists( 'created_mu_dir', $state ) && ! is_bool( $state['created_mu_dir'] ) ) {
+				return false;
+			}
+			if ( array_key_exists( 'candidates', $state ) && ! self::string_list( $state['candidates'] ) ) {
+				return false;
+			}
+			if ( array_key_exists( 'fallback_theme', $state ) && null !== $state['fallback_theme'] ) {
+				$fallback = $state['fallback_theme'];
+				if ( ! is_array( $fallback ) || ! isset( $fallback['template'], $fallback['stylesheet'] )
+					|| ! is_string( $fallback['template'] ) || ! is_string( $fallback['stylesheet'] ) ) {
+					return false;
+				}
+			}
+			$manual = array_key_exists( 'manual', $state ) ? $state['manual'] : null;
+			if ( null !== $manual ) {
+				if ( ! is_array( $manual ) ) {
+					return false;
+				}
+				if ( array_key_exists( 'skip', $manual ) && ! self::string_list( $manual['skip'] ) ) {
+					return false;
+				}
+				if ( array_key_exists( 'theme', $manual ) && ! is_bool( $manual['theme'] ) ) {
+					return false;
+				}
+				if ( array_key_exists( 'step', $manual ) && ! is_scalar( $manual['step'] ) ) {
+					return false;
+				}
+			}
+			if ( 'manual' === $state['mode'] ) {
+				return is_array( $manual ) && self::manual_is_valid( $manual );
+			}
+			return true;
+		}
+
+		/** @param mixed $list */
+		private static function string_list( $list ): bool {
+			if ( ! is_array( $list ) ) {
+				return false;
+			}
+			foreach ( $list as $value ) {
+				if ( ! is_string( $value ) ) {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		/** @param array<string, mixed> $manual */
+		private static function manual_is_valid( array $manual ): bool {
+			foreach ( array( 'url', 'inventory', 'machine', 'history', 'step', 'skip', 'theme' ) as $key ) {
+				if ( ! array_key_exists( $key, $manual ) ) {
+					return false;
+				}
+			}
+			if ( ! is_string( $manual['url'] ) || ! is_array( $manual['inventory'] ) || ! is_array( $manual['machine'] )
+				|| ! is_array( $manual['history'] ) || ! is_scalar( $manual['step'] ) || ! is_bool( $manual['theme'] )
+				|| ! self::string_list( $manual['skip'] ) ) {
+				return false;
+			}
+			$inventory = $manual['inventory'];
+			if ( ! isset( $inventory['candidates'], $inventory['deps'], $inventory['kept'] )
+				|| ! is_array( $inventory['candidates'] ) || ! is_array( $inventory['deps'] ) || ! is_array( $inventory['kept'] )
+				|| ! self::candidate_list( $inventory['candidates'] ) || ! self::dependency_list( $inventory['deps'] )
+				|| ! self::string_list( $inventory['kept'] ) ) {
+				return false;
+			}
+			$machine = $manual['machine'];
+			if ( ! isset( $machine['candidates'], $machine['deps'], $machine['max_causes'], $machine['state'] )
+				|| ! is_array( $machine['candidates'] ) || ! is_array( $machine['deps'] ) || ! is_array( $machine['state'] )
+				|| ! self::string_list( $machine['candidates'] ) || ! self::dependency_list( $machine['deps'] )
+				|| ! is_numeric( $machine['max_causes'] ) || ! self::bisector_state_is_valid( $machine['state'] ) ) {
+				return false;
+			}
+			foreach ( $manual['history'] as $entry ) {
+				if ( ! is_array( $entry ) || ! isset( $entry['evidence'] ) || ! is_scalar( $entry['evidence'] ) ) {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		/** @param mixed $candidates */
+		private static function candidate_list( $candidates ): bool {
+			if ( ! is_array( $candidates ) ) {
+				return false;
+			}
+			foreach ( $candidates as $candidate ) {
+				if ( ! is_array( $candidate ) ) {
+					return false;
+				}
+				foreach ( array( 'id', 'kind', 'file', 'name', 'version', 'network', 'requires' ) as $key ) {
+					if ( ! array_key_exists( $key, $candidate ) ) {
+						return false;
+					}
+				}
+				if ( ! is_string( $candidate['id'] ) || ! is_string( $candidate['kind'] ) || ! is_string( $candidate['file'] )
+					|| ! is_string( $candidate['name'] ) || ! is_string( $candidate['version'] ) || ! is_bool( $candidate['network'] )
+					|| ! self::string_list( $candidate['requires'] ) ) {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		/** @param mixed $deps */
+		private static function dependency_list( $deps ): bool {
+			if ( ! is_array( $deps ) ) {
+				return false;
+			}
+			foreach ( $deps as $required ) {
+				if ( ! self::string_list( $required ) ) {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		/** @param array<string, mixed> $state */
+		private static function bisector_state_is_valid( array $state ): bool {
+			foreach ( array( 'phase', 'base', 'found', 'pool', 'lo', 'hi', 'min_i', 'causes', 'status', 'pending', 'steps', 'residual', 'known' ) as $key ) {
+				if ( ! array_key_exists( $key, $state ) ) {
+					return false;
+				}
+			}
+			if ( ! is_string( $state['phase'] ) || ! self::string_list( $state['base'] ) || ! self::string_list( $state['found'] )
+				|| ! self::string_list( $state['pool'] ) || ! is_array( $state['causes'] ) ) {
+				return false;
+			}
+			foreach ( $state['causes'] as $cause ) {
+				if ( ! self::string_list( $cause ) ) {
+					return false;
+				}
+			}
+			if ( ! is_numeric( $state['lo'] ) || ! is_numeric( $state['hi'] ) || ! is_numeric( $state['min_i'] )
+				|| ! is_numeric( $state['steps'] ) || ! is_bool( $state['residual'] ) || ! is_array( $state['known'] ) ) {
+				return false;
+			}
+			if ( null !== $state['status'] && ! is_string( $state['status'] ) ) {
+				return false;
+			}
+			return null === $state['pending'] || self::string_list( $state['pending'] );
 		}
 
 		/**
@@ -119,8 +275,8 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 		 * @return array{ok: bool, reason: string, step: string, skip: string[], theme: bool}|null Null: not a wp-bisect request.
 		 */
 		public static function authorize( $state, array $server, array $cookies, $now ) {
-			$header = isset( $server[ self::HEADER ] ) ? (string) $server[ self::HEADER ] : '';
-			$cookie = isset( $cookies[ self::COOKIE ] ) ? (string) $cookies[ self::COOKIE ] : '';
+			$header = isset( $server[ self::HEADER ] ) && is_string( $server[ self::HEADER ] ) ? $server[ self::HEADER ] : '';
+			$cookie = isset( $cookies[ self::COOKIE ] ) && is_string( $cookies[ self::COOKIE ] ) ? $cookies[ self::COOKIE ] : '';
 			if ( '' === $header && '' === $cookie ) {
 				return null;
 			}
@@ -178,8 +334,9 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 			if ( 'cli' === PHP_SAPI ) {
 				return;
 			}
-			if ( isset( $_GET[ self::LINK_PARAM ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- the token is the authorisation.
-				self::exchange_link( (string) $_GET[ self::LINK_PARAM ] ); // phpcs:ignore
+			$link = self::link_parameter( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification -- the token is the authorisation.
+			if ( null !== $link ) {
+				self::exchange_link( $link );
 				return;
 			}
 			if ( ! isset( $_SERVER[ self::HEADER ] ) && ! isset( $_COOKIE[ self::COOKIE ] ) ) {
@@ -282,6 +439,19 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 			return $headers;
 		}
 
+		/**
+		 * Returns the manual-mode link token from a query array, or null when absent.
+		 *
+		 * @param array<string, mixed> $query
+		 * @return string|null Empty string when the parameter has a malformed (non-string) value.
+		 */
+		public static function link_parameter( array $query ): ?string {
+			if ( ! isset( $query[ self::LINK_PARAM ] ) ) {
+				return null;
+			}
+			return is_string( $query[ self::LINK_PARAM ] ) ? $query[ self::LINK_PARAM ] : '';
+		}
+
 		/** Records a fatal error of a signed request in a header and an HTML comment. */
 		public static function on_shutdown(): void {
 			$e     = error_get_last();
@@ -290,7 +460,8 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 				return;
 			}
 			$info = self::describe_error( $e );
-			$enc  = rtrim( strtr( base64_encode( (string) json_encode( $info ) ), '+/', '-_' ), '=' );
+			$json = json_encode( $info, JSON_INVALID_UTF8_SUBSTITUTE );
+			$enc  = rtrim( strtr( base64_encode( false === $json ? '' : $json ), '+/', '-_' ), '=' );
 			if ( ! headers_sent() ) {
 				http_response_code( 500 );
 				header( 'X-WP-Bisect-Fatal: ' . $enc );
@@ -307,10 +478,17 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 			$rel  = function ( $path ) use ( $root ) {
 				return '' !== $root ? str_replace( $root, '', (string) $path ) : (string) $path;
 			};
-			$first = strtok( (string) $e['message'], "\n" );
+			$first   = strtok( (string) $e['message'], "\n" );
+			$line    = false === $first ? '' : rtrim( $first, "\r" );
+			$message = $rel( $line );
+			if ( preg_match( '/^.{0,300}/us', $message, $m ) ) {
+				$message = $m[0];
+			} else {
+				$message = substr( $message, 0, 300 );
+			}
 			return array(
 				'type'    => (int) $e['type'],
-				'message' => substr( $rel( false === $first ? '' : $first ), 0, 300 ),
+				'message' => $message,
 				'file'    => $rel( $e['file'] ),
 				'line'    => (int) $e['line'],
 				'source'  => self::source_of( (string) $e['file'] ),
@@ -389,6 +567,19 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 		}
 
 		/**
+		 * Only allows a same-site path as the redirect target after exchanging a link.
+		 *
+		 * @param string $uri Request URI with the link parameter removed.
+		 */
+		public static function redirect_location( $uri ): string {
+			$uri = (string) $uri;
+			if ( '' === $uri || '/' !== $uri[0] || 0 === strpos( $uri, '//' ) || false !== strpos( $uri, '\\' ) || preg_match( '/[\x00-\x1f\x7f]/', $uri ) ) {
+				return '/';
+			}
+			return $uri;
+		}
+
+		/**
 		 * Manual mode: a single-use link (printed by `wp bisect start`) becomes an HttpOnly cookie.
 		 *
 		 * @param string $token
@@ -417,7 +608,7 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 			// Session cookie: gone when the browser closes, and useless once the session ends.
 			setcookie( self::COOKIE, "v1.$body.$sig", 0, '/', '', $secure, true );
 			self::no_cache_headers();
-			header( 'Location: ' . ( '' === $uri ? '/' : $uri ), true, 302 );
+			header( 'Location: ' . self::redirect_location( $uri ), true, 302 );
 			exit;
 		}
 	}

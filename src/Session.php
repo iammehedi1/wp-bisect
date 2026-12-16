@@ -53,12 +53,192 @@ final class Session {
 		if ( ! is_file( $file ) ) {
 			return null;
 		}
-		$raw = (string) file_get_contents( $file );
-		if ( 0 !== strpos( $raw, self::PREFIX ) ) {
+		$raw = @file_get_contents( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- unreadable means no session.
+		if ( ! is_string( $raw ) || 0 !== strpos( $raw, self::PREFIX ) ) {
 			return null;
 		}
 		$state = json_decode( substr( $raw, strlen( self::PREFIX ) ), true );
-		return is_array( $state ) ? $state : null;
+		if ( ! is_array( $state ) || ! self::state_is_valid( $state ) ) {
+			return null;
+		}
+		return $state;
+	}
+
+	/**
+	 * @param array<string, mixed> $state
+	 */
+	private static function state_is_valid( array $state ): bool {
+		if ( ! isset( $state['sid'], $state['key'], $state['expires'], $state['mode'], $state['created'], $state['ttl'] )
+			|| ! is_string( $state['sid'] ) || ! is_string( $state['key'] ) || ! is_string( $state['mode'] )
+			|| ! in_array( $state['mode'], array( 'run', 'manual' ), true )
+			|| ! is_numeric( $state['expires'] ) || ! is_numeric( $state['created'] ) || ! is_numeric( $state['ttl'] ) ) {
+			return false;
+		}
+		foreach ( array( 'pid' => 'is_numeric', 'perm_ref' => 'is_string' ) as $key => $check ) {
+			if ( array_key_exists( $key, $state ) && ! $check( $state[ $key ] ) ) {
+				return false;
+			}
+		}
+		if ( array_key_exists( 'created_mu_dir', $state ) && ! is_bool( $state['created_mu_dir'] ) ) {
+			return false;
+		}
+		if ( array_key_exists( 'candidates', $state ) && ! self::string_list( $state['candidates'] ) ) {
+			return false;
+		}
+		if ( array_key_exists( 'fallback_theme', $state ) && null !== $state['fallback_theme'] ) {
+			$fallback = $state['fallback_theme'];
+			if ( ! is_array( $fallback ) || ! isset( $fallback['template'], $fallback['stylesheet'] )
+				|| ! is_string( $fallback['template'] ) || ! is_string( $fallback['stylesheet'] ) ) {
+				return false;
+			}
+		}
+		$manual = array_key_exists( 'manual', $state ) ? $state['manual'] : null;
+		if ( null !== $manual ) {
+			if ( ! is_array( $manual ) ) {
+				return false;
+			}
+			if ( array_key_exists( 'skip', $manual ) && ! self::string_list( $manual['skip'] ) ) {
+				return false;
+			}
+			if ( array_key_exists( 'theme', $manual ) && ! is_bool( $manual['theme'] ) ) {
+				return false;
+			}
+			if ( array_key_exists( 'step', $manual ) && ! is_scalar( $manual['step'] ) ) {
+				return false;
+			}
+		}
+		if ( 'manual' === $state['mode'] ) {
+			return is_array( $manual ) && self::manual_is_valid( $manual );
+		}
+		return true;
+	}
+
+	/** @param mixed $list */
+	private static function string_list( $list ): bool {
+		if ( ! is_array( $list ) ) {
+			return false;
+		}
+		foreach ( $list as $value ) {
+			if ( ! is_string( $value ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * @param array<string, mixed> $manual
+	 */
+	private static function manual_is_valid( array $manual ): bool {
+		foreach ( array( 'url', 'inventory', 'machine', 'history', 'step', 'skip', 'theme' ) as $key ) {
+			if ( ! array_key_exists( $key, $manual ) ) {
+				return false;
+			}
+		}
+		if ( ! is_string( $manual['url'] ) || ! is_array( $manual['inventory'] ) || ! is_array( $manual['machine'] )
+			|| ! is_array( $manual['history'] ) || ! is_scalar( $manual['step'] ) || ! is_bool( $manual['theme'] )
+			|| ! self::string_list( $manual['skip'] ) ) {
+			return false;
+		}
+		$inventory = $manual['inventory'];
+		if ( ! isset( $inventory['candidates'], $inventory['deps'], $inventory['kept'] )
+			|| ! is_array( $inventory['candidates'] ) || ! is_array( $inventory['deps'] ) || ! is_array( $inventory['kept'] )
+			|| ! self::candidate_list( $inventory['candidates'] ) || ! self::dependency_list( $inventory['deps'] )
+			|| ! self::string_list( $inventory['kept'] ) ) {
+			return false;
+		}
+		$machine = $manual['machine'];
+		if ( ! isset( $machine['candidates'], $machine['deps'], $machine['max_causes'], $machine['state'] )
+			|| ! is_array( $machine['candidates'] ) || ! is_array( $machine['deps'] ) || ! is_array( $machine['state'] )
+			|| ! self::string_list( $machine['candidates'] ) || ! self::dependency_list( $machine['deps'] )
+			|| ! is_numeric( $machine['max_causes'] ) || ! self::bisector_state_is_valid( $machine['state'] ) ) {
+			return false;
+		}
+		foreach ( $manual['history'] as $entry ) {
+			if ( ! is_array( $entry ) || ! isset( $entry['evidence'] ) || ! is_scalar( $entry['evidence'] ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** @param mixed $candidates */
+	private static function candidate_list( $candidates ): bool {
+		if ( ! is_array( $candidates ) ) {
+			return false;
+		}
+		foreach ( $candidates as $candidate ) {
+			if ( ! is_array( $candidate ) ) {
+				return false;
+			}
+			foreach ( array( 'id', 'kind', 'file', 'name', 'version', 'network', 'requires' ) as $key ) {
+				if ( ! array_key_exists( $key, $candidate ) ) {
+					return false;
+				}
+			}
+			if ( ! is_string( $candidate['id'] ) || ! is_string( $candidate['kind'] ) || ! is_string( $candidate['file'] )
+				|| ! is_string( $candidate['name'] ) || ! is_string( $candidate['version'] ) || ! is_bool( $candidate['network'] )
+				|| ! self::string_list( $candidate['requires'] ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** @param mixed $deps */
+	private static function dependency_list( $deps ): bool {
+		if ( ! is_array( $deps ) ) {
+			return false;
+		}
+		foreach ( $deps as $required ) {
+			if ( ! self::string_list( $required ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** @param array<string, mixed> $state */
+	private static function bisector_state_is_valid( array $state ): bool {
+		foreach ( array( 'phase', 'base', 'found', 'pool', 'lo', 'hi', 'min_i', 'causes', 'status', 'pending', 'steps', 'residual', 'known' ) as $key ) {
+			if ( ! array_key_exists( $key, $state ) ) {
+				return false;
+			}
+		}
+		if ( ! is_string( $state['phase'] ) || ! self::string_list( $state['base'] ) || ! self::string_list( $state['found'] )
+			|| ! self::string_list( $state['pool'] ) || ! is_array( $state['causes'] ) ) {
+			return false;
+		}
+		foreach ( $state['causes'] as $cause ) {
+			if ( ! self::string_list( $cause ) ) {
+				return false;
+			}
+		}
+		if ( ! is_numeric( $state['lo'] ) || ! is_numeric( $state['hi'] ) || ! is_numeric( $state['min_i'] )
+			|| ! is_numeric( $state['steps'] ) || ! is_bool( $state['residual'] ) || ! is_array( $state['known'] ) ) {
+			return false;
+		}
+		if ( null !== $state['status'] && ! is_string( $state['status'] ) ) {
+			return false;
+		}
+		return null === $state['pending'] || self::string_list( $state['pending'] );
+	}
+
+	/**
+	 * Host header for a URL: lower case, with a non-default port only.
+	 *
+	 * @param string $url
+	 * @return string|null Null when the URL is not absolute.
+	 */
+	public static function host_for_url( string $url ): ?string {
+		$parts = parse_url( $url );
+		if ( ! is_array( $parts ) || ! isset( $parts['host'], $parts['scheme'] ) ) {
+			return null;
+		}
+		$scheme  = strtolower( (string) $parts['scheme'] );
+		$default = 'https' === $scheme ? 443 : 80;
+		$port    = isset( $parts['port'] ) ? (int) $parts['port'] : null;
+		return strtolower( (string) $parts['host'] ) . ( null !== $port && $port !== $default ? ':' . $port : '' );
 	}
 
 	public function exists(): bool {
@@ -67,7 +247,7 @@ final class Session {
 
 	public function expired( ?int $now = null ): bool {
 		$now = null === $now ? time() : $now;
-		return null === $this->state || (int) $this->state['expires'] < $now;
+		return null === $this->state || ! isset( $this->state['expires'] ) || (int) $this->state['expires'] < $now;
 	}
 
 	/**
@@ -119,8 +299,12 @@ final class Session {
 		if ( ! is_dir( $dir ) && ! @mkdir( $dir, 0755 ) ) { // phpcs:ignore
 			throw new \RuntimeException( "Cannot create $dir." );
 		}
+		$json = json_encode( $this->state, JSON_UNESCAPED_SLASHES );
+		if ( false === $json ) {
+			throw new \RuntimeException( 'Cannot encode session state.' );
+		}
 		$tmp = $dir . '/.session-' . bin2hex( random_bytes( 4 ) ) . '.tmp';
-		if ( false === file_put_contents( $tmp, self::PREFIX . json_encode( $this->state, JSON_UNESCAPED_SLASHES ) ) ) {
+		if ( false === file_put_contents( $tmp, self::PREFIX . $json ) ) {
 			throw new \RuntimeException( "Cannot write $tmp." );
 		}
 		$this->copy_permissions( $tmp );
