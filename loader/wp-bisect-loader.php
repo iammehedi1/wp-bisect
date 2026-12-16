@@ -2,7 +2,7 @@
 /**
  * Plugin Name: wp-bisect loader (temporary)
  * Description: Installed by `wp bisect`. Skips plugins only for requests that carry a valid token signed by the running CLI session; every other request is untouched. Remove with `wp bisect reset`, or delete this file and the wp-bisect/ folder next to it.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: wp-bisect
  * License: MIT
  *
@@ -27,7 +27,7 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 	 */
 	final class WP_Bisect_Loader {
 
-		const VERSION       = '1.0.0';
+		const VERSION       = '1.0.1';
 		const HEADER        = 'HTTP_X_WP_BISECT';
 		const COOKIE        = 'wp_bisect';
 		const LINK_PARAM    = 'wp_bisect_link';
@@ -350,17 +350,56 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 		}
 
 		/**
-		 * Manual mode: a one-time link (printed by `wp bisect start`) becomes an HttpOnly cookie.
+		 * Checks a manual-mode link token: signature, kind, lifetime, host and URI (pure).
+		 *
+		 * @param string               $token
+		 * @param array<string, mixed> $state
+		 * @param string               $host Request host.
+		 * @param string               $uri  Request URI with the link parameter removed.
+		 * @param int                  $now
+		 * @return array<string, mixed>|null The claims, or null when the link must be refused.
+		 */
+		public static function check_link( $token, array $state, $host, $uri, $now ) {
+			$v = self::verify_token( $token, $state, $now );
+			if ( null === $v || ! $v['ok'] || 'link' !== $v['claims']['k'] || empty( $state['manual'] )
+				|| (int) $v['claims']['exp'] > $now + 900
+				|| ! isset( $v['claims']['h'], $v['claims']['u'], $v['claims']['id'] )
+				|| ! hash_equals( (string) $v['claims']['h'], strtolower( $host ) )
+				|| ! hash_equals( (string) $v['claims']['u'], $uri )
+				|| ! preg_match( '/^[a-f0-9]{16}$/', (string) $v['claims']['id'] ) ) {
+				return null;
+			}
+			return $v['claims'];
+		}
+
+		/**
+		 * Marks a link id as used. Exclusive create makes the claim atomic: a second exchange fails.
+		 * The marker lives in the session directory, so `wp bisect reset` and expiry clean-up remove it.
+		 *
+		 * @param string $dir Session directory.
+		 * @param string $id  Link id (16 hex characters, checked by check_link()).
+		 */
+		public static function claim_link( $dir, $id ): bool {
+			$fh = @fopen( $dir . '/link-' . $id . '.used', 'x' ); // phpcs:ignore
+			if ( false === $fh ) {
+				return false;
+			}
+			fclose( $fh );
+			return true;
+		}
+
+		/**
+		 * Manual mode: a single-use link (printed by `wp bisect start`) becomes an HttpOnly cookie.
 		 *
 		 * @param string $token
 		 */
 		private static function exchange_link( $token ): void {
 			$state = self::read_state( self::state_file() );
 			$host  = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( (string) $_SERVER['HTTP_HOST'] ) : '';
-			$v     = null === $state ? null : self::verify_token( $token, $state, time() );
-			if ( null === $v || ! $v['ok'] || 'link' !== $v['claims']['k'] || empty( $state['manual'] )
-				|| (int) $v['claims']['exp'] > time() + 900
-				|| ! isset( $v['claims']['h'] ) || ! hash_equals( (string) $v['claims']['h'], $host ) ) {
+			$uri   = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/';
+			$uri   = rtrim( (string) preg_replace( '/([?&])' . self::LINK_PARAM . '=[^&]*(&|$)/', '$1', $uri ), '?&' );
+			$link  = null === $state ? null : self::check_link( $token, $state, $host, $uri, time() );
+			if ( null === $state || null === $link || ! self::claim_link( dirname( self::state_file() ), (string) $link['id'] ) ) {
 				header( 'X-WP-Bisect: rejected:link' );
 				return;
 			}
@@ -377,10 +416,8 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 				|| ( isset( $_SERVER['SERVER_PORT'] ) && 443 === (int) $_SERVER['SERVER_PORT'] );
 			// Session cookie: gone when the browser closes, and useless once the session ends.
 			setcookie( self::COOKIE, "v1.$body.$sig", 0, '/', '', $secure, true );
-			$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/';
-			$uri = preg_replace( '/([?&])' . self::LINK_PARAM . '=[^&]*(&|$)/', '$1', $uri );
 			self::no_cache_headers();
-			header( 'Location: ' . rtrim( (string) $uri, '?&' ), true, 302 );
+			header( 'Location: ' . ( '' === $uri ? '/' : $uri ), true, 302 );
 			exit;
 		}
 	}

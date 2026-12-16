@@ -159,6 +159,10 @@ scenario_signed_requests_only() {
   # The one-time link sets the cookie; then this browser alone gets the step's skip set.
   curl -s -o /dev/null -c "$jar" "$link"
   grep -q wp_bisect "$jar" || { echo "  link did not set a cookie"; return 1; }
+  # Single use: the same link is refused the second time and sets no cookie.
+  h=$(curl -s -D - -o /dev/null "$link")
+  grep -qi 'x-wp-bisect: rejected:link' <<<"$h" || { echo "  link was accepted twice"; return 1; }
+  if grep -qi 'set-cookie: wp_bisect' <<<"$h"; then echo "  second exchange set a cookie"; return 1; fi
   local step=0
   while grep -q 'run `wp bisect good` or `wp bisect bad`' <(tail -n 3 "$OUT/manual-$step.log" 2>/dev/null || cat "$OUT/manual-start.log"); do
     h=$(curl -s -D - -o /dev/null -b "$jar" "$SITE_URL/")

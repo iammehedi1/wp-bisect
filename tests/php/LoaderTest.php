@@ -151,7 +151,7 @@ final class LoaderTest extends TestCase {
 	}
 
 	public function test_link_token_cannot_be_used_as_request_header() {
-		$r = \WP_Bisect_Loader::authorize( $this->state(), $this->server( $this->session->link_token( 'example.test' ) ), array(), time() );
+		$r = \WP_Bisect_Loader::authorize( $this->state(), $this->server( $this->session->link_token( 'example.test', '/shop/' ) ), array(), time() );
 		$this->assertSame( 'kind', $r['reason'] );
 	}
 
@@ -187,6 +187,43 @@ final class LoaderTest extends TestCase {
 	public function test_loader_is_inert_without_wordpress() {
 		// Including the file outside WordPress only defines the class.
 		$this->assertTrue( class_exists( 'WP_Bisect_Loader', false ) );
-		$this->assertSame( '1.0.0', \WP_Bisect_Loader::VERSION );
+		$this->assertSame( \WPBisect\Command::VERSION, \WP_Bisect_Loader::VERSION );
+	}
+
+	/** @return array<string, mixed> Session state in manual mode. */
+	private function manual_state() {
+		$this->session->state['manual'] = array( 'step' => 1 );
+		$this->session->save();
+		return $this->state();
+	}
+
+	public function test_link_is_single_use() {
+		$state = $this->manual_state();
+		$link  = $this->session->link_token( 'example.test', '/shop/' );
+		$dir   = dirname( $this->session->state_file() );
+		$c1    = \WP_Bisect_Loader::check_link( $link, $state, 'example.test', '/shop/', time() );
+		$this->assertNotNull( $c1 );
+		$this->assertTrue( \WP_Bisect_Loader::claim_link( $dir, (string) $c1['id'] ), 'first exchange claims the link' );
+		$c2 = \WP_Bisect_Loader::check_link( $link, $state, 'example.test', '/shop/', time() );
+		$this->assertNotNull( $c2, 'signature is still valid' );
+		$this->assertFalse( \WP_Bisect_Loader::claim_link( $dir, (string) $c2['id'] ), 'second exchange is refused' );
+		$other = \WP_Bisect_Loader::check_link( $this->session->link_token( 'example.test', '/shop/' ), $state, 'example.test', '/shop/', time() );
+		$this->assertNotNull( $other );
+		$this->assertNotSame( $c1['id'], $other['id'], 'each link gets its own id' );
+		$this->session->destroy();
+		$this->assertSame( array(), $this->session->leftovers(), 'reset removes the used-link marker' );
+	}
+
+	public function test_link_is_bound_to_uri_host_and_manual_session() {
+		$state = $this->manual_state();
+		$link  = $this->session->link_token( 'example.test', '/shop/' );
+		$this->assertNull( \WP_Bisect_Loader::check_link( $link, $state, 'example.test', '/checkout/', time() ), 'different URI' );
+		$this->assertNull( \WP_Bisect_Loader::check_link( $link, $state, 'other.test', '/shop/', time() ), 'different host' );
+		$this->assertNull( \WP_Bisect_Loader::check_link( $link, $state, 'example.test', '/shop/', time() + 601 ), 'expired' );
+		$this->assertNull( \WP_Bisect_Loader::check_link( $this->token(), $state, 'example.test', '/shop/', time() ), 'request token is not a link' );
+		$run = $state;
+		unset( $run['manual'] );
+		$this->assertNull( \WP_Bisect_Loader::check_link( $link, $run, 'example.test', '/shop/', time() ), 'not in manual mode' );
+		$this->assertNotNull( \WP_Bisect_Loader::check_link( $link, $state, 'EXAMPLE.test', '/shop/', time() ) );
 	}
 }

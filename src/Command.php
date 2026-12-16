@@ -35,7 +35,7 @@ use WP_CLI\Utils;
  */
 final class Command {
 
-	const VERSION = '1.0.0';
+	const VERSION = '1.0.1';
 
 	/** @var bool */
 	private $cleanup_registered = false;
@@ -248,7 +248,10 @@ final class Command {
 		);
 		$this->advance( $session, $machine, $inv );
 		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) . ( wp_parse_url( $url, PHP_URL_PORT ) ? ':' . wp_parse_url( $url, PHP_URL_PORT ) : '' );
-		$link = add_query_arg( 'wp_bisect_link', $session->link_token( $host ), $url );
+		$path  = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$query = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		$uri   = ( '' === $path ? '/' : $path ) . ( '' === $query ? '' : '?' . $query );
+		$link  = add_query_arg( 'wp_bisect_link', $session->link_token( $host, $uri ), $url );
 
 		WP_CLI::log( 'Manual bisection started (' . count( $inv->ids() ) . ' candidates). Open this link once, within 10 minutes, in the browser you test with:' );
 		WP_CLI::log( '' );
