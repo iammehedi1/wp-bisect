@@ -67,6 +67,8 @@ jobs:
           wp --version
       - name: Install this commit with wp package install
         run: |
+          # Composer versions a path repository by its branch; name the checkout's branch main.
+          git checkout -q -B main
           wp package install "$GITHUB_WORKSPACE"
           wp package list
           wp bisect --help | head -5
@@ -98,7 +100,7 @@ jobs:
           if-no-files-found: ignore
 
   multisite-redis-fpm:
-    name: Multisite + Redis object cache + nginx/PHP-FPM
+    name: Multisite + Redis object cache + nginx/PHP-FPM (distro PHP)
     runs-on: ubuntu-latest
     services:
       mysql:
@@ -113,20 +115,23 @@ jobs:
         ports: ['6379:6379']
     steps:
       - uses: actions/checkout@v7
-      - name: nginx + PHP-FPM 8.3 with opcache and phpredis
+      - name: nginx + the distribution's PHP-FPM with opcache and phpredis
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq nginx php8.3-fpm php8.3-mysql php8.3-redis php8.3-curl php8.3-xml php8.3-mbstring php8.3-opcache >/dev/null
+          sudo apt-get install -y -qq nginx php-cli php-fpm php-mysql php-redis php-curl php-xml php-mbstring >/dev/null
+          V=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')
+          echo "PHPV=$V" >> "$GITHUB_ENV"
           echo '127.0.0.1 wp.test' | sudo tee -a /etc/hosts
-          sudo cp tests/integration/nginx.conf /etc/nginx/sites-enabled/default
-          sudo sed -i "s/^user = www-data/user = $USER/; s/^group = www-data/group = $(id -gn)/" /etc/php/8.3/fpm/pool.d/www.conf
-          sudo systemctl restart php8.3-fpm nginx
-          php8.3 -v
-          php-fpm8.3 -i | grep -E '^opcache.(enable|validate_timestamps|revalidate_freq) '
+          sed "s/PHPV/$V/" tests/integration/nginx.conf | sudo tee /etc/nginx/sites-enabled/default >/dev/null
+          sudo sed -i "s/^user = www-data/user = $USER/; s/^group = www-data/group = $(id -gn)/" "/etc/php/$V/fpm/pool.d/www.conf"
+          sudo systemctl restart "php$V-fpm" nginx
+          php -v
+          "php-fpm$V" -i | grep -E '^opcache.(enable|validate_timestamps|revalidate_freq) '
       - name: Install WP-CLI and this commit
         run: |
           curl -sSfL -o /usr/local/bin/wp "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar"
           chmod +x /usr/local/bin/wp
+          git checkout -q -B main
           wp package install "$GITHUB_WORKSPACE"
       - name: Multisite lab with Redis Object Cache
         env:
