@@ -250,12 +250,17 @@ final class Session {
 		) );
 	}
 
-	/** One-time manual-mode link token (10 minutes); the loader swaps it for a cookie. */
-	public function link_token( string $host ): string {
+	/**
+	 * Single-use manual-mode link token (10 minutes), bound to host and URI; the loader swaps it
+	 * for a cookie once and records its id so it cannot be exchanged again.
+	 */
+	public function link_token( string $host, string $uri ): string {
 		return $this->sign( array(
 			'k'   => 'link',
 			'exp' => time() + 600,
 			'h'   => strtolower( $host ),
+			'u'   => $uri,
+			'id'  => bin2hex( random_bytes( 8 ) ),
 		) );
 	}
 

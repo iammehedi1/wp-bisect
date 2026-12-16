@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-16: v1.0.1
+
+- Security (low), credit: independent security review (CommandCode). `exchange_link()` documented the manual-mode link as one-time but never marked it used and did not bind it to a URI, so a leaked link could be replayed until expiry to mint several 24-hour cookies. Links now carry a random single-use id, claimed atomically with an exclusive-create marker (`fopen(..., 'x')`) in the session directory, and are bound to host and URI. Markers are removed by `wp bisect reset` and stale-session clean-up.
+- Tests: PHPUnit covers a second exchange, a different URI, host, expiry, wrong token kind and non-manual sessions; the `signed_requests_only` integration scenario now requests the link twice and expects `rejected:link` with no cookie.
+- Local checks: PHPUnit 388 tests OK; PHPStan level 8 clean; shellcheck clean; `signed_requests_only` and `pair_fatal` pass on WordPress 7.2 / PHP 8.6. CI result: see the v1.0.1 release body.
+
 ## 2026-12-16: v1.0.0
 
 Tested commit: `e6e03ce` (code and explainer). The release commit adds these notes and splits the Pages workflow into build and deploy jobs.
