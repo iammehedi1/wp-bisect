@@ -43,7 +43,7 @@ export class Bisector {
     this.maxCauses = Math.max(1, maxCauses | 0);
     this.s = {
       phase: 'all', base: [...this.candidates], found: [], pool: [], lo: 0, hi: 0,
-      minI: 0, causes: [], status: null, pending: null, steps: 0, residual: false,
+      minI: 0, causes: [], status: null, pending: null, steps: 0, residual: false, known: {},
     };
   }
 
@@ -56,16 +56,27 @@ export class Bisector {
 
   next() {
     if (this.done()) return null;
-    if (this.s.pending === null) this.s.pending = this.plan();
-    return this.done() ? null : this.s.pending;
+    for (let guard = 0; guard < 10000; guard++) {
+      if (this.s.pending === null) this.s.pending = this.plan();
+      if (this.done()) return null;
+      const key = this.s.pending.join(',');
+      if (!Object.prototype.hasOwnProperty.call(this.s.known, key)) return this.s.pending;
+      this.s.pending = null;
+      this.advance(this.s.known[key]);
+    }
+    throw new Error('next() did not converge.');
   }
 
   record(failed) {
     if (this.next() === null) throw new Error('Nothing to record: the bisection is finished.');
-    failed = !!failed;
+    this.s.known[this.s.pending.join(',')] = !!failed;
+    this.s.pending = null;
+    this.s.steps++;
+    this.advance(!!failed);
+  }
+
+  advance(failed) {
     const s = this.s;
-    s.pending = null;
-    s.steps++;
     switch (s.phase) {
       case 'all':
         if (!failed) return this.finish(STATUS.NOT_REPRODUCED);

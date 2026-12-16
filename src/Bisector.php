@@ -72,6 +72,7 @@ final class Bisector {
 			'pending'  => null,
 			'steps'    => 0,
 			'residual' => false,
+			'known'    => array(), // "id,id,..." => failed, so no set is tested twice.
 		);
 	}
 
@@ -80,14 +81,14 @@ final class Bisector {
 	 *
 	 * @param array<string, mixed> $data
 	 */
-	public static function import( array $data ) {
+	public static function import( array $data ): self {
 		$b    = new self( $data['candidates'], $data['deps'], $data['max_causes'] );
 		$b->s = $data['state'];
 		return $b;
 	}
 
 	/** @return array<string, mixed> */
-	public function export() {
+	public function export(): array {
 		return array(
 			'candidates' => $this->candidates,
 			'deps'       => $this->deps,
@@ -97,31 +98,31 @@ final class Bisector {
 	}
 
 	/** @return string[] Candidates in the order the search uses (dependencies first). */
-	public function candidates() {
+	public function candidates(): array {
 		return $this->candidates;
 	}
 
-	public function done() {
+	public function done(): bool {
 		return null !== $this->s['status'];
 	}
 
 	/** @return string|null */
-	public function status() {
+	public function status(): ?string {
 		return $this->s['status'];
 	}
 
 	/** @return string[][] Each cause is a minimal set of candidate ids that fails together. */
-	public function causes() {
+	public function causes(): array {
 		return $this->s['causes'];
 	}
 
 	/** @return bool True when the run stopped at max_causes while the problem still reproduced. */
-	public function residual() {
+	public function residual(): bool {
 		return (bool) $this->s['residual'];
 	}
 
 	/** @return int Tests recorded so far. */
-	public function steps() {
+	public function steps(): int {
 		return (int) $this->s['steps'];
 	}
 
@@ -133,7 +134,7 @@ final class Bisector {
 	 * @param callable():bool $attempt Returns true when the problem reproduced.
 	 * @return array{failed: bool, attempts: int}
 	 */
-	public static function evaluate( callable $attempt, $retries ) {
+	public static function evaluate( callable $attempt, int $retries ): array {
 		$n = 0;
 		do {
 			$n++;
@@ -145,7 +146,7 @@ final class Bisector {
 	}
 
 	/** @return string Phase of the pending (or last) test: all, none, search, confirm, minimize, verify. */
-	public function phase() {
+	public function phase(): string {
 		return $this->s['phase'];
 	}
 
@@ -154,14 +155,26 @@ final class Bisector {
 	 *
 	 * @return string[]|null
 	 */
-	public function next() {
+	public function next(): ?array {
 		if ( $this->done() ) {
 			return null;
 		}
-		if ( null === $this->s['pending'] ) {
-			$this->s['pending'] = $this->plan();
+		for ( $guard = 0; $guard < 10000; $guard++ ) {
+			if ( null === $this->s['pending'] ) {
+				$this->s['pending'] = $this->plan();
+			}
+			if ( $this->done() ) {
+				return null;
+			}
+			$key = implode( ',', (array) $this->s['pending'] );
+			if ( ! array_key_exists( $key, $this->s['known'] ) ) {
+				return $this->s['pending'];
+			}
+			// Tested before (e.g. "culprit alone" during minimise): reuse the result.
+			$this->s['pending'] = null;
+			$this->advance( (bool) $this->s['known'][ $key ] );
 		}
-		return $this->done() ? null : $this->s['pending'];
+		throw new \LogicException( 'next() did not converge.' );
 	}
 
 	/**
@@ -169,13 +182,18 @@ final class Bisector {
 	 *
 	 * @param bool $failed True when the problem reproduced with that set.
 	 */
-	public function record( $failed ) {
+	public function record( $failed ): void {
 		if ( null === $this->next() ) {
 			throw new \LogicException( 'Nothing to record: the bisection is finished.' );
 		}
-		$failed             = (bool) $failed;
+		$this->s['known'][ implode( ',', (array) $this->s['pending'] ) ] = (bool) $failed;
 		$this->s['pending'] = null;
 		$this->s['steps']++;
+		$this->advance( (bool) $failed );
+	}
+
+	/** Moves the state machine on, given the outcome of the pending set. */
+	private function advance( bool $failed ): void {
 		$s = &$this->s;
 
 		switch ( $s['phase'] ) {
@@ -250,7 +268,7 @@ final class Bisector {
 	 *
 	 * @return string[]|null
 	 */
-	private function plan() {
+	private function plan(): ?array {
 		$s = &$this->s;
 		// A safety net against a predicate that is not monotone; the bound is generous.
 		if ( $s['steps'] > 6 * ( count( $this->candidates ) + 2 ) * $this->max_causes ) {
@@ -318,7 +336,7 @@ final class Bisector {
 	}
 
 	/** @param string[] $base A set known to fail; the empty set is known to pass. */
-	private function start_search( array $base ) {
+	private function start_search( array $base ): void {
 		$this->s['phase'] = 'search';
 		$this->s['found'] = array();
 		$this->s['pool']  = $base;
@@ -326,12 +344,12 @@ final class Bisector {
 		$this->s['hi']    = count( $base );
 	}
 
-	private function start_minimize() {
+	private function start_minimize(): void {
 		$this->s['phase'] = 'minimize';
 		$this->s['min_i'] = 0;
 	}
 
-	private function finish( $status ) {
+	private function finish( string $status ): void {
 		$this->s['status']  = $status;
 		$this->s['pending'] = null;
 	}
@@ -342,7 +360,7 @@ final class Bisector {
 	 * @param string[] $ids
 	 * @return string[]
 	 */
-	public function closure( array $ids ) {
+	public function closure( array $ids ): array {
 		$in    = array();
 		$stack = $ids;
 		while ( $stack ) {
@@ -365,7 +383,7 @@ final class Bisector {
 	 * @param string[] $remove
 	 * @return string[]
 	 */
-	public function without( array $set, array $remove ) {
+	public function without( array $set, array $remove ): array {
 		$out = array_flip( $remove );
 		do {
 			$changed = false;
@@ -391,7 +409,7 @@ final class Bisector {
 	 * @param string[] $ids
 	 * @return string[]
 	 */
-	private function order( array $ids ) {
+	private function order( array $ids ): array {
 		return array_values( array_intersect( $this->candidates, $ids ) );
 	}
 
@@ -399,7 +417,7 @@ final class Bisector {
 	 * @param string[][] $groups
 	 * @return string[]
 	 */
-	private function flatten( array $groups ) {
+	private function flatten( array $groups ): array {
 		return $groups ? array_merge( ...$groups ) : array();
 	}
 
@@ -411,7 +429,7 @@ final class Bisector {
 	 * @param array<string,string[]> $deps
 	 * @return string[]
 	 */
-	public static function topo_sort( array $ids, array $deps ) {
+	public static function topo_sort( array $ids, array $deps ): array {
 		$out   = array();
 		$state = array(); // 1 = visiting, 2 = done.
 		$visit = function ( $id ) use ( &$visit, &$out, &$state, $deps ) {
