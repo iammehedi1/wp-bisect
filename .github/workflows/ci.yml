@@ -1,0 +1,175 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WP_CLI_VERSION: 3.0.1
+
+jobs:
+  wordpress:
+    name: PHP ${{ matrix.php }} / WP ${{ matrix.wp }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '7.4', wp: '6.5' }     # Oldest supported: first WordPress with "Requires Plugins".
+          - { php: '8.1', wp: 'latest' }
+          - { php: '8.3', wp: 'latest', static: true }
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wp
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mysqli, pcntl, posix
+          coverage: none
+          tools: composer
+      - run: composer install --no-interaction --no-progress
+      - name: Unit tests (PHPUnit, shared vectors)
+        run: vendor/bin/phpunit
+      - name: Static analysis (PHPStan level 8)
+        if: matrix.static
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Golden vectors are up to date
+        if: matrix.static
+        run: php bin/generate-vectors.php --check
+      - uses: actions/setup-node@v7
+        if: matrix.static
+        with:
+          node-version: 22
+      - name: JS port matches PHP vectors
+        if: matrix.static
+        run: npm test
+      - name: Install WP-CLI ${{ env.WP_CLI_VERSION }}
+        run: |
+          curl -sSfL -o /usr/local/bin/wp "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar"
+          chmod +x /usr/local/bin/wp
+          wp --version
+      - name: Install this commit with wp package install
+        run: |
+          wp package install "$GITHUB_WORKSPACE"
+          wp package list
+          wp bisect --help | head -5
+      - name: WordPress lab
+        env:
+          WP: wp --path=/tmp/wp
+          SITE_URL: http://127.0.0.1:11180
+          WP_VERSION: ${{ matrix.wp }}
+        run: |
+          mkdir -p /tmp/wp
+          tests/integration/setup-site.sh
+          (cd /tmp/wp && php -S 127.0.0.1:11180 >/tmp/php-server.log 2>&1 &)
+          curl -sS --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null -w 'lab: HTTP %{http_code}\n' http://127.0.0.1:11180/
+      - name: End-to-end scenarios
+        env:
+          WP: wp --path=/tmp/wp
+          SITE_URL: http://127.0.0.1:11180
+          OUT: ${{ runner.temp }}/scenarios
+        run: tests/integration/run.sh
+      - name: Upload scenario output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: scenarios-php${{ matrix.php }}-wp${{ matrix.wp }}
+          path: |
+            ${{ runner.temp }}/scenarios
+            /tmp/php-server.log
+            /tmp/wp/wp-content/debug.log
+          if-no-files-found: ignore
+
+  multisite-redis-fpm:
+    name: Multisite + Redis object cache + nginx/PHP-FPM
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wp
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v7
+      - name: nginx + PHP-FPM 8.3 with opcache and phpredis
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm php8.3-mysql php8.3-redis php8.3-curl php8.3-xml php8.3-mbstring php8.3-opcache >/dev/null
+          echo '127.0.0.1 wp.test' | sudo tee -a /etc/hosts
+          sudo cp tests/integration/nginx.conf /etc/nginx/sites-enabled/default
+          sudo sed -i "s/^user = www-data/user = $USER/; s/^group = www-data/group = $(id -gn)/" /etc/php/8.3/fpm/pool.d/www.conf
+          sudo systemctl restart php8.3-fpm nginx
+          php8.3 -v
+          php-fpm8.3 -i | grep -E '^opcache.(enable|validate_timestamps|revalidate_freq) '
+      - name: Install WP-CLI and this commit
+        run: |
+          curl -sSfL -o /usr/local/bin/wp "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar"
+          chmod +x /usr/local/bin/wp
+          wp package install "$GITHUB_WORKSPACE"
+      - name: Multisite lab with Redis Object Cache
+        env:
+          WP: wp --path=/tmp/wp
+          SITE_URL: http://wp.test
+          MULTISITE: 1
+        run: |
+          mkdir -p /tmp/wp
+          tests/integration/setup-site.sh
+          $WP site create --slug=site2 --quiet
+          $WP plugin install redis-cache --quiet
+          $WP plugin activate redis-cache --network --quiet
+          $WP redis enable
+          $WP redis status | grep -E 'Status|Drop-in'
+      - name: Multisite and object cache scenarios
+        env:
+          WP: wp --path=/tmp/wp
+          SITE_URL: http://wp.test
+          SITE2_URL: http://wp.test/site2
+          OUT: ${{ runner.temp }}/scenarios
+        run: tests/integration/run.sh multisite object_cache signed_requests_only pair_fatal
+      - name: Upload scenario output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: scenarios-multisite-redis
+          path: |
+            ${{ runner.temp }}/scenarios
+            /tmp/wp/wp-content/debug.log
+          if-no-files-found: ignore
+
+  install-from-github:
+    name: wp package install from the GitHub URL
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: |
+          curl -sSfL -o /usr/local/bin/wp "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar"
+          chmod +x /usr/local/bin/wp
+          wp package install https://github.com/iammehedi1/wp-bisect.git
+          wp package list
+          wp help bisect run | head -20

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# PHP snippets for `wp eval` and literal backticks are single-quoted on purpose.
+# shellcheck disable=SC2016
 # End-to-end scenarios against a real WordPress site with the fixture plugins.
 #
 # Usage: WP="wp --path=/srv/wp" SITE_URL=http://127.0.0.1:11180 tests/integration/run.sh [scenario...]
@@ -17,7 +19,7 @@ MU_DIR="$($WP eval 'echo WPMU_PLUGIN_DIR;' --skip-plugins --skip-themes)"
 PASS=0
 FAILED=()
 
-noise() { for i in 01 02 03 04 05 06 07 08 09 10 11 12; do printf 'fixture-noise-%s ' "$i"; done; }
+NOISE=(fixture-noise-{01,02,03,04,05,06,07,08,09,10,11,12})
 
 lab() { # lab <plugins...>: activate exactly these plugins (lab setup only).
   $WP plugin deactivate --all --skip-plugins --quiet >/dev/null 2>&1 || true
@@ -55,7 +57,7 @@ no_leftovers() {
 scenario_pair_fatal() {
   # Two plugins that fatal only together. wp itself cannot load with both active,
   # so this also covers reading active_plugins under `wp --skip-plugins`.
-  lab fixture-pair-a fixture-pair-b fixture-companion $(noise)
+  lab fixture-pair-a fixture-pair-b fixture-companion "${NOISE[@]}"
   local before; before=$(snapshot)
   bisect pair 0 /
   expect_eq causes "$(causes pair)" '[["fixture-pair-a","fixture-pair-b"]]'
@@ -67,7 +69,7 @@ scenario_pair_fatal() {
 }
 
 scenario_single_status() {
-  lab fixture-header-breaker fixture-companion $(noise)
+  lab fixture-header-breaker fixture-companion "${NOISE[@]}"
   bisect status403 0 / --status=200
   expect_eq causes "$(causes status403)" '[["fixture-header-breaker"]]'
   jq -e '.steps[0].evidence | test("HTTP 403")' "$OUT/status403.json" >/dev/null
@@ -76,7 +78,7 @@ scenario_single_status() {
 
 scenario_dependency() {
   # fixture-shop-ext fatals if loaded without fixture-shop; the closure must prevent that.
-  lab fixture-shop fixture-shop-ext $(noise)
+  lab fixture-shop fixture-shop-ext "${NOISE[@]}"
   bisect dependency 0 / --not-contains=SHOP-EXT-BROKEN-CHECKOUT
   expect_eq causes "$(causes dependency)" '[["fixture-shop-ext"]]'
   expect_eq requires "$(jq -c '.causes[0].requires' "$OUT/dependency.json")" '["fixture-shop"]'
@@ -87,7 +89,7 @@ scenario_dependency() {
 }
 
 scenario_slow() {
-  lab fixture-slow $(noise)
+  lab fixture-slow "${NOISE[@]}"
   bisect slow 0 / --max-ttfb=400 --samples=3
   expect_eq causes "$(causes slow)" '[["fixture-slow"]]'
   jq -e '[.steps[] | select(.failed) | .evidence | test("median TTFB")] | all' "$OUT/slow.json" >/dev/null
@@ -95,7 +97,7 @@ scenario_slow() {
 }
 
 scenario_flaky() {
-  lab fixture-flaky $(noise)
+  lab fixture-flaky "${NOISE[@]}"
   bisect flaky 0 / --retries=2
   expect_eq causes "$(causes flaky)" '[["fixture-flaky"]]'
   jq -e '[.steps[].attempts] | max > 1' "$OUT/flaky.json" >/dev/null
@@ -103,7 +105,7 @@ scenario_flaky() {
 }
 
 scenario_theme() {
-  lab $(noise)
+  lab "${NOISE[@]}"
   $WP theme activate fixture-theme --skip-plugins --quiet
   bisect theme 0 / --theme --not-contains=THEME-CONFLICT
   expect_eq causes "$(causes theme)" '[["theme:fixture-theme","fixture-noise-05"]]'
@@ -112,7 +114,7 @@ scenario_theme() {
 }
 
 scenario_cli_check() {
-  lab fixture-pair-a fixture-pair-b $(noise)
+  lab fixture-pair-a fixture-pair-b "${NOISE[@]}"
   bisect cli 0 --cli="option get home"
   expect_eq causes "$(causes cli)" '[["fixture-pair-a","fixture-pair-b"]]'
   expect_eq mode "$(jq -r .mode "$OUT/cli.json")" cli
@@ -120,14 +122,14 @@ scenario_cli_check() {
 }
 
 scenario_not_reproduced() {
-  lab $(noise)
+  lab "${NOISE[@]}"
   bisect clean 2 / --status=200
   expect_eq status "$(jq -r .status "$OUT/clean.json")" not_reproduced
   no_leftovers
 }
 
 scenario_keep_only() {
-  lab fixture-header-breaker $(noise)
+  lab fixture-header-breaker "${NOISE[@]}"
   bisect keep 3 / --status=200 --keep=fixture-header-breaker
   expect_eq status "$(jq -r .status "$OUT/keep.json")" reproduces_without_candidates
   bisect only 0 / --status=200 --only=fixture-header-breaker,fixture-noise-01
@@ -136,7 +138,7 @@ scenario_keep_only() {
 
 scenario_signed_requests_only() {
   # Manual mode keeps a session open, so the loader is installed while we probe it.
-  lab fixture-header-breaker $(noise)
+  lab fixture-header-breaker "${NOISE[@]}"
   $WP --skip-plugins bisect start / >"$OUT/manual-start.log"
   local link jar="$OUT/cookies.txt" h
   link=$(grep -o 'http[^ ]*wp_bisect_link=[^ ]*' "$OUT/manual-start.log")
@@ -178,7 +180,7 @@ scenario_signed_requests_only() {
 }
 
 scenario_interrupted() {
-  lab fixture-slow $(noise)
+  lab fixture-slow "${NOISE[@]}"
   # Ctrl-C: the signal handler removes the files.
   $WP --skip-plugins bisect run / --max-ttfb=400 --samples=3 --format=json >/dev/null 2>&1 &
   local pid=$!
@@ -195,9 +197,64 @@ scenario_interrupted() {
   sleep 1
   kill -9 "$pid"; wait "$pid" || true
   [[ -e "$MU_DIR/000-wp-bisect-loader.php" ]] || { echo "  expected leftovers after kill -9"; return 1; }
-  $WP --skip-plugins bisect status | tee "$OUT/status.log" | grep -q 'Run session'
+  $WP --skip-plugins bisect status >"$OUT/status.log"
+  grep -q 'Run session' "$OUT/status.log"
   bisect after-kill 2 / --status=200 --only=fixture-noise-01
   grep -q 'interrupted' "$OUT/after-kill.log" || { echo "  stale session not reported"; return 1; }
+  no_leftovers
+}
+
+network_snapshot() { # Raw active_sitewide_plugins from wp_sitemeta.
+  $WP eval 'global $wpdb; echo $wpdb->get_var("SELECT meta_value FROM {$wpdb->sitemeta} WHERE meta_key=\"active_sitewide_plugins\"");' --skip-plugins --skip-themes
+}
+
+scenario_multisite() {
+  # One plugin network-activated, its conflicting partner active on a subsite only.
+  : "${SITE2_URL:?multisite scenario needs SITE2_URL}"
+  lab "${NOISE[@]}"
+  $WP plugin activate fixture-pair-a --network --skip-plugins --quiet
+  $WP --url="$SITE2_URL" plugin activate fixture-pair-b "${NOISE[@]}" --skip-plugins --quiet
+  local net s2 main
+  net=$(network_snapshot); s2=$($WP --url="$SITE2_URL" eval 'global $wpdb; echo $wpdb->get_var("SELECT option_value FROM {$wpdb->options} WHERE option_name=\"active_plugins\"");' --skip-plugins --skip-themes)
+  main=$(snapshot)
+  local code=0
+  $WP --url="$SITE2_URL" --skip-plugins bisect run / --format=json >"$OUT/multisite.json" 2>"$OUT/multisite.log" || code=$?
+  expect_eq exit "$code" 0 || { cat "$OUT/multisite.log"; return 1; }
+  expect_eq target "$(jq -r .target "$OUT/multisite.json")" "$SITE2_URL/"
+  expect_eq causes "$(causes multisite)" '[["fixture-pair-a","fixture-pair-b"]]'
+  expect_eq network-flag "$(jq -c '[.causes[0].details[] | .network]' "$OUT/multisite.json")" '[true,false]'
+  expect_eq active_sitewide_plugins "$(network_snapshot)" "$net"
+  expect_eq site2-active_plugins "$($WP --url="$SITE2_URL" eval 'global $wpdb; echo $wpdb->get_var("SELECT option_value FROM {$wpdb->options} WHERE option_name=\"active_plugins\"");' --skip-plugins --skip-themes)" "$s2"
+  expect_eq main-active_plugins "$(snapshot)" "$main"
+  # The main site never had pair-b and kept answering normally.
+  curl -sf -o /dev/null "$SITE_URL/"
+  $WP plugin deactivate fixture-pair-a --network --skip-plugins --quiet
+  no_leftovers
+}
+
+scenario_object_cache() {
+  # With a persistent object cache, alloptions (which holds active_plugins) is cached.
+  # Poll the cache while bisect runs: it must never hold a reduced list.
+  [[ "$($WP eval 'echo wp_using_ext_object_cache() ? "yes" : "no";' --skip-plugins --skip-themes)" == yes ]] || { echo "  no persistent object cache"; return 1; }
+  lab fixture-pair-a fixture-pair-b fixture-companion "${NOISE[@]}"
+  local db cached code=0 samples=0 bad=0
+  db=$(snapshot)
+  read_cache() { $WP eval '$a = wp_cache_get("alloptions", "options"); echo is_array($a) && isset($a["active_plugins"]) ? $a["active_plugins"] : "MISS";' --skip-plugins --skip-themes; }
+  $WP --skip-plugins bisect run / --format=json >"$OUT/object-cache.json" 2>"$OUT/object-cache.log" &
+  local pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    cached=$(read_cache)
+    samples=$((samples + 1))
+    if [[ "$cached" != MISS && "$cached" != "$db" ]]; then bad=$((bad + 1)); echo "  cache held: $cached"; fi
+  done
+  wait "$pid" || code=$?
+  expect_eq exit "$code" 0 || { cat "$OUT/object-cache.log"; return 1; }
+  expect_eq causes "$(causes object-cache)" '[["fixture-pair-a","fixture-pair-b"]]'
+  echo "  polled the object cache $samples times during the run"
+  expect_eq reduced-cache-reads "$bad" 0
+  expect_eq db "$(snapshot)" "$db"
+  cached=$(read_cache)
+  [[ "$cached" == MISS || "$cached" == "$db" ]] || { echo "  cache after run: $cached"; return 1; }
   no_leftovers
 }
 
