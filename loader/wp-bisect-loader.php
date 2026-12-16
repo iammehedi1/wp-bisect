@@ -2,7 +2,7 @@
 /**
  * Plugin Name: wp-bisect loader (temporary)
  * Description: Installed by `wp bisect`. Skips plugins only for requests that carry a valid token signed by the running CLI session; every other request is untouched. Remove with `wp bisect reset`, or delete this file and the wp-bisect/ folder next to it.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: wp-bisect
  * License: MIT
  *
@@ -27,7 +27,7 @@ if ( ! class_exists( 'WP_Bisect_Loader', false ) ) {
 	 */
 	final class WP_Bisect_Loader {
 
-		const VERSION       = '1.0.1';
+		const VERSION       = '1.0.2';
 		const HEADER        = 'HTTP_X_WP_BISECT';
 		const COOKIE        = 'wp_bisect';
 		const LINK_PARAM    = 'wp_bisect_link';

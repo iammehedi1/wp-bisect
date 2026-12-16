@@ -35,7 +35,7 @@ use WP_CLI\Utils;
  */
 final class Command {
 
-	const VERSION = '1.0.1';
+	const VERSION = '1.0.2';
 
 	/** @var bool */
 	private $cleanup_registered = false;

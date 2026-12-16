@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 (2026-12-17)
 
 - Manual mode: `wp bisect start` now builds the link host with a shared URL helper, so a URL with an explicit default port (`https://example.test:443/`) binds to the same `Host` header the browser sends instead of being refused by the loader.
 - TTFB evidence keeps fractional milliseconds instead of truncating them; a median of 900.4 ms against a 900 ms threshold no longer prints `900 ms > 900 ms`.
